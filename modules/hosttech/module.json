@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.hosttech",
+  "version": "1.0.0",
+  "name": "hosttech DNS",
+  "publisher": "AutoCert",
+  "vendor": "hosttech",
+  "category": "ch_dach",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die hosttech DNS API an und löscht ihn danach anhand der Record-ID. Daten in der Schweiz.",
+    "en": "Creates the _acme-challenge TXT through the hosttech DNS API and deletes it afterwards by record ID. Data in Switzerland."
+  },
+  "base_url": "https://api.ns1.hosttech.eu",
+  "fields": [
+    {"key": "zone", "label": {"de": "Zone (Domain oder ID)", "en": "Zone (domain or ID)"}, "placeholder": "example.ch", "required": true},
+    {"key": "token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "Im hosttech-Kundencenter unter DNS-Editor → API erzeugen.", "en": "Create it in the hosttech customer center under DNS editor → API."}}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/api/user/v1/zones/{{cred.zone|url}}/records",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "body": "{\"type\": \"TXT\", \"name\": {{rec.name|json}}, \"text\": {{rec.value|json}}, \"ttl\": 600}",
+        "extract": {"id": "json:data.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/api/user/v1/zones/{{cred.zone|url}}/records/{{var.id|url}}",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "expect_status": [204, 404]
+      }
+    ]
+  }
+}

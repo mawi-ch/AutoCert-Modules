@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {
+      "name": "present with quoted value",
+      "action": "present",
+      "values": {"cred": {"zone_id": "Z9", "zone_name": "example.de", "api_token": "h"}, "rec": {"fqdn": "_acme-challenge.example.de", "name": "_acme-challenge", "value": "v1", "values": "v1"}},
+      "responses": [{"request": "POST /api/v1/records", "body": "{\"record\":{\"id\":\"rid\"}}"}],
+      "expect": [{"request": "POST /api/v1/records", "headers": {"Auth-API-Token": "h"}, "body": "{\"zone_id\": \"Z9\", \"type\": \"TXT\", \"name\": \"_acme-challenge\", \"value\": \"\\\"v1\\\"\", \"ttl\": 60}"}],
+      "expect_vars": {"id": "rid"}
+    }
+  ]
+}

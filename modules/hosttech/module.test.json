@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "name": "present",
+      "action": "present",
+      "values": {"cred": {"zone": "example.ch", "token": "t"}, "rec": {"name": "_acme-challenge", "value": "v", "values": "v"}},
+      "responses": [{"request": "POST /api/user/v1/zones/example.ch/records", "status": 201, "body": "{\"data\":{\"id\":10,\"type\":\"TXT\"}}"}],
+      "expect": [{"request": "POST /api/user/v1/zones/example.ch/records", "headers": {"Authorization": "Bearer t"}, "body": "{\"type\": \"TXT\", \"name\": \"_acme-challenge\", \"text\": \"v\", \"ttl\": 600}"}],
+      "expect_vars": {"id": "10"}
+    },
+    {
+      "name": "cleanup",
+      "action": "cleanup",
+      "values": {"cred": {"zone": "example.ch", "token": "t"}, "var": {"id": "10"}},
+      "responses": [{"request": "DELETE /api/user/v1/zones/example.ch/records/10", "status": 204}],
+      "expect": [{"request": "DELETE /api/user/v1/zones/example.ch/records/10"}]
+    }
+  ]
+}

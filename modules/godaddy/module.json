@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.godaddy",
+  "version": "1.0.0",
+  "name": "GoDaddy DNS",
+  "publisher": "AutoCert",
+  "vendor": "GoDaddy",
+  "category": "global",
+  "description": {
+    "de": "Fügt den _acme-challenge-TXT über die GoDaddy Domains API hinzu und entfernt ihn danach. GoDaddy gibt die API nur für Konten mit vielen Domains frei.",
+    "en": "Adds the _acme-challenge TXT through the GoDaddy Domains API and removes it afterwards. GoDaddy only enables the API for accounts with many domains."
+  },
+  "base_url": "https://api.godaddy.com",
+  "fields": [
+    {"key": "zone", "label": {"de": "Domain", "en": "Domain"}, "placeholder": "example.com", "required": true},
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "required": true},
+    {"key": "api_secret", "label": {"de": "API-Secret", "en": "API secret"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "add-txt",
+        "method": "PATCH",
+        "path": "/v1/domains/{{cred.zone|url}}/records",
+        "headers": {"Authorization": "sso-key {{cred.api_key|raw}}:{{cred.api_secret|raw}}"},
+        "body": "[{\"type\": \"TXT\", \"name\": {{rec.name|json}}, \"data\": {{rec.value|json}}, \"ttl\": 600}]"
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "keep-remaining",
+        "when": "rec.values",
+        "method": "PUT",
+        "path": "/v1/domains/{{cred.zone|url}}/records/TXT/{{rec.name|url}}",
+        "headers": {"Authorization": "sso-key {{cred.api_key|raw}}:{{cred.api_secret|raw}}"},
+        "body": "[{{#each rec.values|,}}{\"data\": {{item|json}}, \"ttl\": 600}{{/each}}]"
+      },
+      {
+        "name": "delete-txt",
+        "when": "!rec.values",
+        "method": "DELETE",
+        "path": "/v1/domains/{{cred.zone|url}}/records/TXT/{{rec.name|url}}",
+        "headers": {"Authorization": "sso-key {{cred.api_key|raw}}:{{cred.api_secret|raw}}"},
+        "expect_status": [204, 404]
+      }
+    ]
+  }
+}

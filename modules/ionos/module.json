@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.ionos",
+  "version": "1.0.0",
+  "name": "IONOS DNS",
+  "publisher": "AutoCert",
+  "vendor": "IONOS",
+  "category": "ch_dach",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die IONOS Hosting DNS API an und löscht ihn danach wieder.",
+    "en": "Creates the _acme-challenge TXT through the IONOS hosting DNS API and deletes it again afterwards."
+  },
+  "base_url": "https://api.hosting.ionos.com",
+  "fields": [
+    {"key": "zone_id", "label": {"de": "Zonen-ID", "en": "Zone ID"}, "required": true,
+     "hint": {"de": "Aus GET /dns/v1/zones.", "en": "From GET /dns/v1/zones."}},
+    {"key": "api_key", "label": {"de": "API-Key (präfix.geheimnis)", "en": "API key (prefix.secret)"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/dns/v1/zones/{{cred.zone_id|url}}/records",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "[{\"name\": {{rec.fqdn|json}}, \"type\": \"TXT\", \"content\": {{rec.value|json}}, \"ttl\": 60, \"disabled\": false}]",
+        "extract": {"id": "json:0.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/dns/v1/zones/{{cred.zone_id|url}}/records/{{var.id|url}}",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "expect_status": [200, 404]
+      }
+    ]
+  }
+}

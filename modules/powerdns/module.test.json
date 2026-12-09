@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "name": "two values",
+      "action": "present",
+      "values": {"cred": {"base_url": "https://pdns.example.com", "zone": "example.com", "api_key": "k"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "b", "values": "a\nb"}},
+      "responses": [{"request": "PATCH /api/v1/servers/localhost/zones/example.com.", "status": 204}],
+      "expect": [{"request": "PATCH /api/v1/servers/localhost/zones/example.com.", "host": "pdns.example.com", "headers": {"X-API-Key": "k"},
+                  "body": "{\"rrsets\": [{\"name\": \"_acme-challenge.example.com.\", \"type\": \"TXT\", \"ttl\": 60, \"changetype\": \"REPLACE\", \"records\": [{\"content\": \"\\\"a\\\"\", \"disabled\": false},{\"content\": \"\\\"b\\\"\", \"disabled\": false}]}]}"}]
+    },
+    {
+      "name": "delete after the last value",
+      "action": "cleanup",
+      "values": {"cred": {"base_url": "https://pdns.example.com", "zone": "example.com", "api_key": "k"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "a", "values": ""}},
+      "responses": [{"request": "PATCH /api/v1/servers/localhost/zones/example.com.", "status": 204}],
+      "expect": [{"request": "PATCH /api/v1/servers/localhost/zones/example.com.", "body_contains": ["\"changetype\": \"DELETE\""]}]
+    }
+  ]
+}

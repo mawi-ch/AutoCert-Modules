@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "name": "existing certkey is updated and saved",
+      "action": "deploy",
+      "values": {"cfg": {"certkey_name": "wild_example"}, "cred": {"username": "nsroot", "password": "pw"}},
+      "expect": [
+        {"request": "POST /nitro/v1/config/systemfile", "headers": {"X-NITRO-USER": "nsroot", "X-NITRO-PASS": "pw", "Content-Type": "application/vnd.com.citrix.netscaler.systemfile+json"},
+         "body_contains": ["\"filename\": \"wild_example_20260102030405.crt\""]},
+        {"request": "POST /nitro/v1/config/systemfile", "body_contains": ["\"filename\": \"wild_example_20260102030405.key\""]},
+        {"request": "POST /nitro/v1/config/sslcertkey?action=update", "body_contains": ["\"certkey\": \"wild_example\"", "\"nodomaincheck\": true"]},
+        {"request": "POST /nitro/v1/config/nsconfig?action=save", "body": "{\"nsconfig\": {} }"}
+      ]
+    },
+    {
+      "name": "missing certkey is created, no save",
+      "action": "deploy",
+      "values": {"cfg": {"certkey_name": "new_key", "save_config": "false"}, "cred": {"username": "nsroot", "password": "pw"}},
+      "responses": [{"request": "POST /nitro/v1/config/sslcertkey?action=update", "status": 404, "body": "{\"errorcode\":1540}"}],
+      "expect": [
+        {"request": "POST /nitro/v1/config/systemfile"},
+        {"request": "POST /nitro/v1/config/systemfile"},
+        {"request": "POST /nitro/v1/config/sslcertkey?action=update"},
+        {"request": "POST /nitro/v1/config/sslcertkey", "body_contains": ["\"cert\": \"/nsconfig/ssl/new_key_20260102030405.crt\""]}
+      ]
+    }
+  ]
+}

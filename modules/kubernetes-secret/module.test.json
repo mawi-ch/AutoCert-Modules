@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "replace existing secret",
+      "action": "deploy",
+      "values": {"cfg": {"secret_name": "portal-tls"}, "cred": {"token": "sa-token"}},
+      "expect": [{"request": "PUT /api/v1/namespaces/default/secrets/portal-tls", "headers": {"Authorization": "Bearer sa-token"}, "body_contains": ["\"type\": \"kubernetes.io/tls\"", "\"tls.key\": \"LS0t"]}]
+    },
+    {
+      "name": "create missing secret",
+      "action": "deploy",
+      "values": {"cfg": {"namespace": "web", "secret_name": "portal-tls"}, "cred": {"token": "sa-token"}},
+      "responses": [{"request": "PUT /api/v1/namespaces/web/secrets/portal-tls", "status": 404, "body": "{\"kind\":\"Status\",\"reason\":\"NotFound\"}"}],
+      "expect": [{"request": "PUT /api/v1/namespaces/web/secrets/portal-tls"}, {"request": "POST /api/v1/namespaces/web/secrets", "body_contains": ["\"namespace\": \"web\""]}]
+    }
+  ]
+}

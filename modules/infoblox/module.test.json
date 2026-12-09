@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "present returns the reference",
+      "action": "present",
+      "values": {"cred": {"base_url": "https://gm.example.com", "username": "u", "password": "p"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "v", "values": "v"}},
+      "responses": [{"request": "POST /wapi/v2.12/record:txt", "status": 201, "body": "\"record:txt/ZG5zLmJpbmRfdHh0:_acme-challenge.example.com/default\""}],
+      "expect": [{"request": "POST /wapi/v2.12/record:txt", "headers": {"Authorization": "Basic dTpw"}, "body_contains": ["\"view\": \"default\""]}],
+      "expect_vars": {"ref": "record:txt/ZG5zLmJpbmRfdHh0:_acme-challenge.example.com/default"}
+    },
+    {
+      "name": "cleanup by reference",
+      "action": "cleanup",
+      "values": {"cred": {"base_url": "https://gm.example.com", "username": "u", "password": "p"}, "var": {"ref": "record:txt/ZG5zLmJpbmRfdHh0:_acme-challenge.example.com/default"}},
+      "expect": [{"request": "DELETE /wapi/v2.12/record:txt/ZG5zLmJpbmRfdHh0:_acme-challenge.example.com/default"}]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "name": "import with default name and partial commit",
+      "action": "deploy",
+      "values": {"cfg": {"commit": "true"}, "cred": {"api_key": "k3y", "admin_user": "autocert"}},
+      "responses": [{"request": "POST /api/", "body": "<response status=\"success\"/>"}],
+      "expect": [
+        {"request": "POST /api/?type=import&category=certificate&format=pem&certificate-name=web_portal", "headers": {"X-PAN-KEY": "k3y"}, "body_contains": ["filename=\"cert.pem\"", "TEST-ISSUER"]},
+        {"request": "POST /api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name=web_portal", "body_contains": ["TEST-KEY"]},
+        {"request": "POST /api/", "body_contains": ["%3Cmember%3Eautocert%3C%2Fmember%3E"]}
+      ]
+    },
+    {
+      "name": "full commit, error answer with HTTP 200",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "portal", "commit": "true"}, "cred": {"api_key": "k3y"}},
+      "responses": [
+        {"request": "POST /api/?type=import", "body": "<response status=\"success\"/>"},
+        {"request": "POST /api/", "body": "<response status=\"error\"/>"}
+      ],
+      "expect": [
+        {"request": "POST /api/?type=import&category=certificate&format=pem&certificate-name=portal"},
+        {"request": "POST /api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name=portal"},
+        {"request": "POST /api/", "body": "type=commit&cmd=%3Ccommit%3E%3C%2Fcommit%3E"}
+      ],
+      "expect_error": true
+    }
+  ]
+}

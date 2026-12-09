@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.azure-keyvault",
+  "version": "1.0.0",
+  "name": "Azure Key Vault",
+  "publisher": "AutoCert",
+  "vendor": "Microsoft",
+  "category": "cloud",
+  "description": {
+    "de": "Importiert Zertifikat, Kette und Schlüssel als neue Version eines Key-Vault-Zertifikats. Die Anmeldung läuft über eine App-Registrierung (Client Credentials) bei login.microsoftonline.com.",
+    "en": "Imports certificate, chain and key as a new version of a Key Vault certificate. Sign-in uses an app registration (client credentials) at login.microsoftonline.com."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse des Key Vault", "en": "Key Vault address"}, "placeholder": "https://myvault.vault.azure.net", "required": true},
+    {"key": "cert_name", "label": {"de": "Name des Zertifikats im Key Vault", "en": "Certificate name in Key Vault"}, "placeholder": "portal-example-com", "required": true,
+     "hint": {"de": "Nur Buchstaben, Ziffern und Bindestriche.", "en": "Letters, digits and hyphens only."}}
+  ],
+  "fields": [
+    {"key": "tenant_id", "label": {"de": "Tenant-ID", "en": "Tenant ID"}, "required": true},
+    {"key": "client_id", "label": {"de": "Client-ID der App-Registrierung", "en": "Client ID of the app registration"}, "required": true},
+    {"key": "client_secret", "label": {"de": "Client-Secret", "en": "Client secret"}, "secret": true, "required": true,
+     "hint": {"de": "Die App braucht die Rolle \"Key Vault Certificates Officer\" (RBAC) oder die Zugriffsrichtlinie Zertifikate: Importieren.", "en": "The app needs the role \"Key Vault Certificates Officer\" (RBAC) or the access policy certificates: import."}}
+  ],
+  "auth": {
+    "type": "oauth2_client_credentials",
+    "token_url": "https://login.microsoftonline.com/{{cred.tenant_id|url}}/oauth2/v2.0/token",
+    "client_id": "{{cred.client_id|raw}}",
+    "client_secret": "{{cred.client_secret|raw}}",
+    "scope": "https://vault.azure.net/.default"
+  },
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/certificates/{{cfg.cert_name|url}}/import?api-version=7.4",
+        "body": "{\"value\": \"{{cert.fullchain_key|b64}}\", \"policy\": {\"secret_props\": {\"contentType\": \"application/x-pem-file\"} } }"
+      }
+    ]
+  }
+}

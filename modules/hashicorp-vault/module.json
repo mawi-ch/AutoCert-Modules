@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.hashicorp-vault",
+  "version": "1.0.0",
+  "name": "HashiCorp Vault (KV v2)",
+  "publisher": "AutoCert",
+  "vendor": "HashiCorp",
+  "category": "devops",
+  "description": {
+    "de": "Schreibt Zertifikat, Kette, Schlüssel und Metadaten als neue Version eines KV-v2-Secrets. Anwendungen und Vault Agent lesen es von dort.",
+    "en": "Writes certificate, chain, key and metadata as a new version of a KV v2 secret. Applications and Vault Agent read it from there."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse von Vault", "en": "Vault address"}, "placeholder": "https://vault.example.com:8200", "required": true},
+    {"key": "mount", "label": {"de": "KV-Mount", "en": "KV mount"}, "placeholder": "secret", "default": "secret"},
+    {"key": "path", "label": {"de": "Pfad des Secrets", "en": "Secret path"}, "placeholder": "certs/portal", "required": true},
+    {"key": "namespace", "label": {"de": "Namespace (Enterprise, optional)", "en": "Namespace (Enterprise, optional)"}},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange der Dienst ein selbstsigniertes Zertifikat hat.", "en": "Only while the service has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "token", "label": {"de": "Vault-Token", "en": "Vault token"}, "secret": true, "required": true,
+     "hint": {"de": "Token mit create/update auf <mount>/data/<pfad>; am besten ein periodisches Token.", "en": "Token with create/update on <mount>/data/<path>; ideally a periodic token."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "write",
+        "method": "POST",
+        "path": "/v1/{{cfg.mount|urlpath}}/data/{{cfg.path|urlpath}}",
+        "headers": {"X-Vault-Token": "{{cred.token|raw}}", "X-Vault-Namespace": "{{cfg.namespace|raw}}"},
+        "body": "{\"data\": {\"certificate\": {{cert.pem|json}}, \"chain\": {{cert.chain|json}}, \"fullchain\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}, \"common_name\": {{cert.cn|json}}, \"serial\": {{cert.serial|json}}, \"sha256\": {{cert.sha256|json}}} }"
+      }
+    ]
+  }
+}

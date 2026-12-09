@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "import and set for the UI",
+      "action": "deploy",
+      "values": {"cred": {"api_key": "1-abc"}},
+      "responses": [{"request": "GET /api/v2.0/certificate", "body": "[{\"id\": 7, \"name\": \"autocert_20260102_030405\"}]"}],
+      "expect": [
+        {"request": "POST /api/v2.0/certificate", "headers": {"Authorization": "Bearer 1-abc"}, "body_contains": ["\"name\": \"autocert_20260102_030405\""]},
+        {"request": "GET /api/v2.0/certificate?name=autocert_20260102_030405"},
+        {"request": "PUT /api/v2.0/system/general", "body": "{\"ui_certificate\": 7}"},
+        {"request": "POST /api/v2.0/system/general/ui_restart"}
+      ]
+    }
+  ]
+}

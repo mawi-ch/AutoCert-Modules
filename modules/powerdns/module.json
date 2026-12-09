@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.powerdns",
+  "version": "1.0.0",
+  "name": "PowerDNS (Authoritative API)",
+  "publisher": "AutoCert",
+  "vendor": "PowerDNS",
+  "category": "global",
+  "description": {
+    "de": "Setzt den _acme-challenge-TXT als RRset über die PowerDNS HTTP API (mehrere Werte gemeinsam) und entfernt ihn danach. Die API muss per HTTPS erreichbar sein (z. B. hinter einem Reverse Proxy).",
+    "en": "Sets the _acme-challenge TXT as an RRset through the PowerDNS HTTP API (several values together) and removes it afterwards. The API must be reachable over HTTPS (e.g. behind a reverse proxy)."
+  },
+  "fields": [
+    {"key": "base_url", "label": {"de": "Adresse der API (HTTPS)", "en": "API address (HTTPS)"}, "placeholder": "https://pdns.example.com", "required": true},
+    {"key": "zone", "label": {"de": "Zone (ohne Punkt am Ende)", "en": "Zone (without trailing dot)"}, "placeholder": "example.com", "required": true},
+    {"key": "server_id", "label": {"de": "Server-ID", "en": "Server ID"}, "default": "localhost", "placeholder": "localhost"},
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "secret": true, "required": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange die API ein selbstsigniertes Zertifikat hat.", "en": "Only while the API has a self-signed certificate."}}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "replace-rrset",
+        "method": "PATCH",
+        "path": "/api/v1/servers/{{cred.server_id|url}}/zones/{{cred.zone|url}}.",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "{\"rrsets\": [{\"name\": \"{{rec.fqdn|jsonpart}}.\", \"type\": \"TXT\", \"ttl\": 60, \"changetype\": \"REPLACE\", \"records\": [{{#each rec.values|,}}{\"content\": \"\\\"{{item|jsonpart}}\\\"\", \"disabled\": false}{{/each}}]}]}",
+        "expect_status": [204]
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "replace-remaining",
+        "when": "rec.values",
+        "method": "PATCH",
+        "path": "/api/v1/servers/{{cred.server_id|url}}/zones/{{cred.zone|url}}.",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "{\"rrsets\": [{\"name\": \"{{rec.fqdn|jsonpart}}.\", \"type\": \"TXT\", \"ttl\": 60, \"changetype\": \"REPLACE\", \"records\": [{{#each rec.values|,}}{\"content\": \"\\\"{{item|jsonpart}}\\\"\", \"disabled\": false}{{/each}}]}]}",
+        "expect_status": [204]
+      },
+      {
+        "name": "delete-rrset",
+        "when": "!rec.values",
+        "method": "PATCH",
+        "path": "/api/v1/servers/{{cred.server_id|url}}/zones/{{cred.zone|url}}.",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "{\"rrsets\": [{\"name\": \"{{rec.fqdn|jsonpart}}.\", \"type\": \"TXT\", \"changetype\": \"DELETE\"}]}",
+        "expect_status": [204]
+      }
+    ]
+  }
+}

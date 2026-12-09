@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.azure-dns",
+  "version": "1.0.0",
+  "name": "Azure DNS",
+  "publisher": "AutoCert",
+  "vendor": "Microsoft",
+  "category": "global",
+  "description": {
+    "de": "Setzt den _acme-challenge-TXT als Record-Set in Azure DNS (mehrere Werte gemeinsam) und entfernt ihn danach. Anmeldung über eine App-Registrierung (Client Credentials) bei login.microsoftonline.com.",
+    "en": "Sets the _acme-challenge TXT as a record set in Azure DNS (several values together) and removes it afterwards. Sign-in uses an app registration (client credentials) at login.microsoftonline.com."
+  },
+  "base_url": "https://management.azure.com",
+  "fields": [
+    {"key": "subscription_id", "label": {"de": "Abonnement-ID", "en": "Subscription ID"}, "required": true},
+    {"key": "resource_group", "label": {"de": "Ressourcengruppe", "en": "Resource group"}, "required": true},
+    {"key": "zone_name", "label": {"de": "DNS-Zone", "en": "DNS zone"}, "placeholder": "example.com", "required": true},
+    {"key": "tenant_id", "label": {"de": "Tenant-ID", "en": "Tenant ID"}, "required": true},
+    {"key": "client_id", "label": {"de": "Client-ID der App-Registrierung", "en": "Client ID of the app registration"}, "required": true},
+    {"key": "client_secret", "label": {"de": "Client-Secret", "en": "Client secret"}, "secret": true, "required": true,
+     "hint": {"de": "Die App braucht die Rolle \"DNS Zone Contributor\" auf der Zone.", "en": "The app needs the role \"DNS Zone Contributor\" on the zone."}}
+  ],
+  "auth": {
+    "type": "oauth2_client_credentials",
+    "token_url": "https://login.microsoftonline.com/{{cred.tenant_id|url}}/oauth2/v2.0/token",
+    "client_id": "{{cred.client_id|raw}}",
+    "client_secret": "{{cred.client_secret|raw}}",
+    "scope": "https://management.azure.com/.default"
+  },
+  "actions": {
+    "present": [
+      {
+        "name": "put-txt",
+        "method": "PUT",
+        "path": "/subscriptions/{{cred.subscription_id|url}}/resourceGroups/{{cred.resource_group|url}}/providers/Microsoft.Network/dnsZones/{{cred.zone_name|url}}/TXT/{{rec.name|url}}?api-version=2018-05-01",
+        "body": "{\"properties\": {\"TTL\": 60, \"TXTRecords\": [{{#each rec.values|,}}{\"value\": [{{item|json}}]}{{/each}}]} }"
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "put-remaining",
+        "when": "rec.values",
+        "method": "PUT",
+        "path": "/subscriptions/{{cred.subscription_id|url}}/resourceGroups/{{cred.resource_group|url}}/providers/Microsoft.Network/dnsZones/{{cred.zone_name|url}}/TXT/{{rec.name|url}}?api-version=2018-05-01",
+        "body": "{\"properties\": {\"TTL\": 60, \"TXTRecords\": [{{#each rec.values|,}}{\"value\": [{{item|json}}]}{{/each}}]} }"
+      },
+      {
+        "name": "delete-txt",
+        "when": "!rec.values",
+        "method": "DELETE",
+        "path": "/subscriptions/{{cred.subscription_id|url}}/resourceGroups/{{cred.resource_group|url}}/providers/Microsoft.Network/dnsZones/{{cred.zone_name|url}}/TXT/{{rec.name|url}}?api-version=2018-05-01",
+        "expect_status": [200, 204, 404]
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {
+      "name": "two values",
+      "action": "present",
+      "values": {"cred": {"zone": "example.com", "token": "pat"}, "rec": {"name": "_acme-challenge", "value": "b", "values": "a\nb"}},
+      "expect": [{"request": "PUT /v5/livedns/domains/example.com/records/_acme-challenge/TXT", "headers": {"Authorization": "Bearer pat"}, "body": "{\"rrset_ttl\": 300, \"rrset_values\": [\"a\",\"b\"]}"}]
+    }
+  ]
+}

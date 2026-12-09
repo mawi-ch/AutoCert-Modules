@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "cleanup finds the record by value",
+      "action": "cleanup",
+      "values": {"cred": {"customer_number": "123", "api_key": "k", "api_password": "p", "zone_name": "example.de"}, "rec": {"name": "_acme-challenge", "value": "v2"}},
+      "responses": [
+        {"request": "POST /run/webservice/servers/endpoint.php?JSON", "body": "{\"status\":\"success\",\"responsedata\":{\"apisessionid\":\"S\",\"dnsrecords\":[{\"id\":\"1\",\"destination\":\"v1\"},{\"id\":\"2\",\"destination\":\"v2\"}]}}"}
+      ],
+      "expect": [
+        {"request": "POST /run/webservice/servers/endpoint.php?JSON", "body_contains": ["\"action\": \"login\"", "\"apipassword\": \"p\""]},
+        {"request": "POST /run/webservice/servers/endpoint.php?JSON", "body_contains": ["\"action\": \"infoDnsRecords\"", "\"apisessionid\": \"S\""]},
+        {"request": "POST /run/webservice/servers/endpoint.php?JSON", "body_contains": ["\"id\": \"2\"", "\"deleterecord\": true"]}
+      ]
+    }
+  ]
+}

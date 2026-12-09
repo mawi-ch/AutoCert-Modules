@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.fortimail",
+  "version": "1.0.0",
+  "name": "Fortinet FortiMail",
+  "publisher": "AutoCert",
+  "vendor": "Fortinet",
+  "category": "firewall",
+  "description": {
+    "de": "Importiert Zertifikat und Schlüssel über die FortiMail REST API und setzt es optional als Standardzertifikat (SMTP/STARTTLS, Webmail, Admin).",
+    "en": "Imports certificate and key through the FortiMail REST API and optionally sets it as the default certificate (SMTP/STARTTLS, webmail, admin)."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der FortiMail", "en": "FortiMail address"}, "placeholder": "https://mail-gw.example.com", "required": true},
+    {"key": "set_default_smtp", "label": {"de": "Als Standardzertifikat setzen", "en": "Set as default certificate"}, "type": "checkbox", "default": false},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false}
+  ],
+  "fields": [
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/api/v1/CertLocal/autocert_{{run.timestamp|url}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"name\": \"autocert_{{run.timestamp|jsonpart}}\", \"certificate\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}}"
+      },
+      {
+        "name": "set-default",
+        "when": "cfg.set_default_smtp",
+        "method": "PUT",
+        "path": "/api/v1/SysCertificateSetting",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"default_certificate\": \"autocert_{{run.timestamp|jsonpart}}\"}"
+      }
+    ]
+  }
+}

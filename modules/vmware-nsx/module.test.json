@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "name": "import and apply to VIP and node",
+      "action": "deploy",
+      "values": {"cfg": {"node_id": "n-1"}, "cred": {"username": "admin", "password": "pw"}},
+      "responses": [{"request": "POST /api/v1/trust-management/certificates?action=import", "status": 201, "body": "{\"results\":[{\"id\":\"c-42\"}]}"}],
+      "expect": [
+        {"request": "POST /api/v1/trust-management/certificates?action=import", "body_contains": ["\"display_name\": \"autocert_20260102_030405\""]},
+        {"request": "POST /api/v1/trust-management/certificates/c-42?action=apply_certificate&service_type=MGMT_CLUSTER"},
+        {"request": "POST /api/v1/trust-management/certificates/c-42?action=apply_certificate&service_type=API&node_id=n-1"}
+      ]
+    }
+  ]
+}

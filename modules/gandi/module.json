@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.gandi",
+  "version": "1.0.0",
+  "name": "Gandi LiveDNS",
+  "publisher": "AutoCert",
+  "vendor": "Gandi",
+  "category": "global",
+  "description": {
+    "de": "Setzt den _acme-challenge-TXT als RRset über Gandi LiveDNS (mehrere Werte gemeinsam) und entfernt ihn danach.",
+    "en": "Sets the _acme-challenge TXT as an RRset through Gandi LiveDNS (several values together) and removes it afterwards."
+  },
+  "base_url": "https://api.gandi.net",
+  "fields": [
+    {"key": "zone", "label": {"de": "Domain", "en": "Domain"}, "placeholder": "example.com", "required": true},
+    {"key": "token", "label": {"de": "Personal Access Token", "en": "Personal access token"}, "secret": true, "required": true,
+     "hint": {"de": "Token mit dem Recht \"Manage domain name technical configurations\".", "en": "Token with the permission \"Manage domain name technical configurations\"."}}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "put-rrset",
+        "method": "PUT",
+        "path": "/v5/livedns/domains/{{cred.zone|url}}/records/{{rec.name|url}}/TXT",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "body": "{\"rrset_ttl\": 300, \"rrset_values\": [{{#each rec.values|,}}{{item|json}}{{/each}}]}"
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "put-remaining",
+        "when": "rec.values",
+        "method": "PUT",
+        "path": "/v5/livedns/domains/{{cred.zone|url}}/records/{{rec.name|url}}/TXT",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "body": "{\"rrset_ttl\": 300, \"rrset_values\": [{{#each rec.values|,}}{{item|json}}{{/each}}]}"
+      },
+      {
+        "name": "delete-rrset",
+        "when": "!rec.values",
+        "method": "DELETE",
+        "path": "/v5/livedns/domains/{{cred.zone|url}}/records/{{rec.name|url}}/TXT",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "expect_status": [204, 404]
+      }
+    ]
+  }
+}

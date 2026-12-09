@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.netcup",
+  "version": "1.0.0",
+  "name": "netcup DNS (CCP API)",
+  "publisher": "AutoCert",
+  "vendor": "netcup",
+  "category": "ch_dach",
+  "description": {
+    "de": "Setzt den _acme-challenge-TXT über die netcup CCP DNS API und löscht ihn danach anhand der Record-ID. Hinweis: netcup verteilt Änderungen teils erst nach mehreren Minuten.",
+    "en": "Sets the _acme-challenge TXT through the netcup CCP DNS API and deletes it afterwards by record ID. Note: netcup sometimes takes several minutes to publish changes."
+  },
+  "base_url": "https://ccp.netcup.net",
+  "fields": [
+    {"key": "customer_number", "label": {"de": "Kundennummer", "en": "Customer number"}, "required": true},
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "required": true},
+    {"key": "api_password", "label": {"de": "API-Passwort", "en": "API password"}, "secret": true, "required": true},
+    {"key": "zone_name", "label": {"de": "Domain", "en": "Domain"}, "placeholder": "example.de", "required": true}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"login\", \"param\": {\"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apipassword\": {{cred.api_password|json}} } }",
+        "expect_text": "\"status\":\"success\"",
+        "extract": {"session": "json:responsedata.apisessionid"}
+      },
+      {
+        "name": "add-txt",
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"updateDnsRecords\", \"param\": {\"domainname\": {{cred.zone_name|json}}, \"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}}, \"dnsrecordset\": {\"dnsrecords\": [{\"hostname\": {{rec.name|json}}, \"type\": \"TXT\", \"destination\": {{rec.value|json}}, \"deleterecord\": false}]} } }",
+        "expect_text": "\"status\":\"success\""
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"login\", \"param\": {\"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apipassword\": {{cred.api_password|json}} } }",
+        "expect_text": "\"status\":\"success\"",
+        "extract": {"session": "json:responsedata.apisessionid"}
+      },
+      {
+        "name": "find-txt",
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"infoDnsRecords\", \"param\": {\"domainname\": {{cred.zone_name|json}}, \"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}} } }",
+        "expect_text": "\"status\":\"success\"",
+        "extract": {"record_id": "json:responsedata.dnsrecords[destination={{rec.value|raw}}].id"}
+      },
+      {
+        "name": "delete-txt",
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"updateDnsRecords\", \"param\": {\"domainname\": {{cred.zone_name|json}}, \"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}}, \"dnsrecordset\": {\"dnsrecords\": [{\"id\": {{var.record_id|json}}, \"hostname\": {{rec.name|json}}, \"type\": \"TXT\", \"destination\": {{rec.value|json}}, \"deleterecord\": true}]} } }",
+        "expect_text": "\"status\":\"success\""
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "name": "upload and install",
+      "action": "deploy",
+      "values": {"cred": {"username": "admin", "password": "pw"}},
+      "expect": [
+        {"request": "POST /mgmt/shared/file-transfer/uploads/web_portal.crt", "headers": {"Content-Range": "0-129/130", "Authorization": "Basic YWRtaW46cHc="}, "body_contains": ["TEST-ISSUER"]},
+        {"request": "POST /mgmt/shared/file-transfer/uploads/web_portal.key", "headers": {"Content-Range": "0-62/63"}},
+        {"request": "POST /mgmt/tm/sys/crypto/cert", "body": "{\"command\": \"install\", \"name\": \"web_portal\", \"from-local-file\": \"/var/config/rest/downloads/web_portal.crt\"}"},
+        {"request": "POST /mgmt/tm/sys/crypto/key", "body_contains": ["/var/config/rest/downloads/web_portal.key"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "name": "present",
+      "action": "present",
+      "values": {"cred": {"zone_id": "z1", "api_token": "cf"}, "rec": {"fqdn": "_acme-challenge.example.com", "name": "_acme-challenge", "value": "abc", "values": "abc"}},
+      "responses": [{"request": "POST /client/v4/zones/z1/dns_records", "body": "{\"success\":true,\"result\":{\"id\":\"r-1\"}}"}],
+      "expect": [{"request": "POST /client/v4/zones/z1/dns_records", "host": "api.cloudflare.com", "headers": {"Authorization": "Bearer cf"},
+                  "body": "{\"type\": \"TXT\", \"name\": \"_acme-challenge.example.com\", \"content\": \"abc\", \"ttl\": 60}"}],
+      "expect_vars": {"id": "r-1"}
+    },
+    {
+      "name": "cleanup",
+      "action": "cleanup",
+      "values": {"cred": {"zone_id": "z1", "api_token": "cf"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "abc"}, "var": {"id": "r-1"}},
+      "expect": [{"request": "DELETE /client/v4/zones/z1/dns_records/r-1"}]
+    }
+  ]
+}

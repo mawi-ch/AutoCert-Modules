@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "name": "first import",
+      "action": "deploy",
+      "values": {"cfg": {"base_url": "https://acm.eu-central-1.amazonaws.com", "region": "eu-central-1"}, "cred": {"access_key_id": "AKID", "secret_access_key": "s"}},
+      "responses": [{"request": "POST /", "body": "{\"CertificateArn\":\"arn:aws:acm:eu-central-1:1:certificate/x\"}"}],
+      "expect": [{"request": "POST /", "host": "acm.eu-central-1.amazonaws.com", "headers": {"X-Amz-Target": "CertificateManager.ImportCertificate", "X-Amz-Date": "20260102T030405Z"},
+                  "body_contains": ["\"Certificate\": \"LS0t", "\"CertificateChain\""]}],
+      "expect_vars": {"arn": "arn:aws:acm:eu-central-1:1:certificate/x"}
+    },
+    {
+      "name": "reimport",
+      "action": "deploy",
+      "values": {"cfg": {"base_url": "https://acm.eu-central-1.amazonaws.com", "region": "eu-central-1", "certificate_arn": "arn:aws:acm:eu-central-1:1:certificate/x"}, "cred": {"access_key_id": "AKID", "secret_access_key": "s"}},
+      "expect": [{"request": "POST /", "body_contains": ["\"CertificateArn\": \"arn:aws:acm:eu-central-1:1:certificate/x\""]}]
+    }
+  ]
+}

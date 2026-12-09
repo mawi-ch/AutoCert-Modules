@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.route53",
+  "version": "1.0.0",
+  "name": "Amazon Route 53",
+  "publisher": "AutoCert",
+  "vendor": "Amazon Web Services",
+  "category": "global",
+  "description": {
+    "de": "Setzt den _acme-challenge-TXT per UPSERT in einer Route-53-Hosted-Zone (mehrere Werte gemeinsam) und entfernt ihn danach. Signiert mit AWS Signature V4.",
+    "en": "Sets the _acme-challenge TXT by UPSERT in a Route 53 hosted zone (several values together) and removes it afterwards. Signed with AWS Signature V4."
+  },
+  "base_url": "https://route53.amazonaws.com",
+  "fields": [
+    {"key": "zone_id", "label": {"de": "Hosted-Zone-ID", "en": "Hosted zone ID"}, "placeholder": "Z0123456789ABCDEFGHIJ", "required": true},
+    {"key": "access_key_id", "label": {"de": "Access Key ID", "en": "Access key ID"}, "required": true},
+    {"key": "secret_access_key", "label": {"de": "Secret Access Key", "en": "Secret access key"}, "secret": true, "required": true,
+     "hint": {"de": "IAM-Benutzer mit route53:ChangeResourceRecordSets auf dieser Hosted Zone.", "en": "IAM user with route53:ChangeResourceRecordSets on this hosted zone."}}
+  ],
+  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "region": "us-east-1", "service": "route53"},
+  "actions": {
+    "present": [
+      {
+        "name": "upsert-txt",
+        "method": "POST",
+        "path": "/2013-04-01/hostedzone/{{cred.zone_id|url}}/rrset/",
+        "headers": {"Content-Type": "text/xml"},
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ChangeResourceRecordSetsRequest xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\"><ChangeBatch><Changes><Change><Action>UPSERT</Action><ResourceRecordSet><Name>{{rec.fqdn|xml}}.</Name><Type>TXT</Type><TTL>60</TTL><ResourceRecords>{{#each rec.values|}}<ResourceRecord><Value>&quot;{{item|xml}}&quot;</Value></ResourceRecord>{{/each}}</ResourceRecords></ResourceRecordSet></Change></Changes></ChangeBatch></ChangeResourceRecordSetsRequest>"
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "upsert-remaining",
+        "when": "rec.values",
+        "method": "POST",
+        "path": "/2013-04-01/hostedzone/{{cred.zone_id|url}}/rrset/",
+        "headers": {"Content-Type": "text/xml"},
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ChangeResourceRecordSetsRequest xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\"><ChangeBatch><Changes><Change><Action>UPSERT</Action><ResourceRecordSet><Name>{{rec.fqdn|xml}}.</Name><Type>TXT</Type><TTL>60</TTL><ResourceRecords>{{#each rec.values|}}<ResourceRecord><Value>&quot;{{item|xml}}&quot;</Value></ResourceRecord>{{/each}}</ResourceRecords></ResourceRecordSet></Change></Changes></ChangeBatch></ChangeResourceRecordSetsRequest>"
+      },
+      {
+        "name": "delete-txt",
+        "when": "!rec.values",
+        "method": "POST",
+        "path": "/2013-04-01/hostedzone/{{cred.zone_id|url}}/rrset/",
+        "headers": {"Content-Type": "text/xml"},
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><ChangeResourceRecordSetsRequest xmlns=\"https://route53.amazonaws.com/doc/2013-04-01/\"><ChangeBatch><Changes><Change><Action>DELETE</Action><ResourceRecordSet><Name>{{rec.fqdn|xml}}.</Name><Type>TXT</Type><TTL>60</TTL><ResourceRecords><ResourceRecord><Value>&quot;{{rec.value|xml}}&quot;</Value></ResourceRecord></ResourceRecords></ResourceRecordSet></Change></Changes></ChangeBatch></ChangeResourceRecordSetsRequest>"
+      }
+    ]
+  }
+}

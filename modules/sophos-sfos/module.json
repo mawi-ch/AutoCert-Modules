@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.sophos-sfos",
+  "version": "1.0.0",
+  "name": "Sophos Firewall (SFOS)",
+  "publisher": "AutoCert",
+  "vendor": "Sophos",
+  "category": "firewall",
+  "description": {
+    "de": "Lädt Zertifikat und Schlüssel über die SFOS XML-API hoch (Multipart mit Dateien). Gibt es den Namen schon, wird das bestehende Zertifikat aktualisiert.",
+    "en": "Uploads certificate and key through the SFOS XML API (multipart with files). If the name exists, the existing certificate is updated."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der Firewall (Port 4444)", "en": "Firewall address (port 4444)"}, "placeholder": "https://fw01.example.com:4444", "required": true},
+    {"key": "cert_name", "label": {"de": "Zertifikatsname", "en": "Certificate name"}, "placeholder": "autocert-portal",
+     "hint": {"de": "Leer: Name des Zertifikats in AutoCert.", "en": "Empty: the certificate's name in AutoCert."}},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "username", "label": {"de": "API-Benutzer", "en": "API user"}, "required": true,
+     "hint": {"de": "Unter Backup & firmware → API den API-Zugang und die Adresse von AutoCert freigeben.", "en": "Enable API access and allow AutoCert's address under Backup & firmware → API."}},
+    {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "add",
+        "continue_on_error": true,
+        "method": "POST",
+        "path": "/webconsole/APIController",
+        "headers": {"Content-Type": "multipart/form-data; boundary=AutoCertSophos5d1c"},
+        "body": "--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"reqxml\"\r\n\r\n<Request><Login><Username>{{cred.username|xml}}</Username><Password>{{cred.password|xml}}</Password></Login><Set operation=\"add\"><Certificate><Name>{{cfg.cert_name ?? cert.slug|xml}}</Name><Action>UploadCertificate</Action><CertificateFormat>pem</CertificateFormat><CertificateFile>autocert.pem</CertificateFile><PrivateKeyFile>autocert.key</PrivateKeyFile></Certificate></Set></Request>\r\n--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"file\"; filename=\"autocert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.fullchain|pem}}\r\n--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"file\"; filename=\"autocert.key\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertSophos5d1c--\r\n",
+        "expect_text": "<Status code=\"200\""
+      },
+      {
+        "name": "update",
+        "when": "failed:add",
+        "method": "POST",
+        "path": "/webconsole/APIController",
+        "headers": {"Content-Type": "multipart/form-data; boundary=AutoCertSophos5d1c"},
+        "body": "--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"reqxml\"\r\n\r\n<Request><Login><Username>{{cred.username|xml}}</Username><Password>{{cred.password|xml}}</Password></Login><Set operation=\"update\"><Certificate><Name>{{cfg.cert_name ?? cert.slug|xml}}</Name><Action>UploadCertificate</Action><CertificateFormat>pem</CertificateFormat><CertificateFile>autocert.pem</CertificateFile><PrivateKeyFile>autocert.key</PrivateKeyFile></Certificate></Set></Request>\r\n--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"file\"; filename=\"autocert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.fullchain|pem}}\r\n--AutoCertSophos5d1c\r\nContent-Disposition: form-data; name=\"file\"; filename=\"autocert.key\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertSophos5d1c--\r\n",
+        "expect_text": "<Status code=\"200\""
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # autocert-cli comes from the AutoCert repository. While that repository is private, the secret
+      # AUTOCERT_REPO_TOKEN (fine-grained token with read access to its contents) is required.
+      - uses: actions/checkout@v4
+        with:
+          repository: mawi-ch/AutoCert
+          ref: ${{ vars.AUTOCERT_REF || 'main' }}
+          path: autocert
+          token: ${{ secrets.AUTOCERT_REPO_TOKEN || github.token }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: autocert/go.mod
+          cache-dependency-path: autocert/go.sum
+
+      - name: Build autocert-cli
+        run: cd autocert && go build -o ../autocert-cli ./cmd/autocert-cli
+
+      - name: Check and test every module
+        run: |
+          set -e
+          for d in modules/*/; do
+            ./autocert-cli module-check "$d/module.json"
+            ./autocert-cli module-test "$d"
+            test -f "$d/README.md" || { echo "$d: README.md missing"; exit 1; }
+          done
+
+      - name: Module IDs are unique and match their folder
+        run: |
+          set -e
+          for d in modules/*/; do
+            id=$(grep -m1 '"id"' "$d/module.json" | sed 's/.*"id": *"\([^"]*\)".*/\1/')
+            test "$id" = "autocert.$(basename "$d")" || { echo "$d: id $id does not match the folder"; exit 1; }
+          done
+
+      - name: Pack and build the catalog (unsigned)
+        run: |
+          mkdir -p dist
+          for d in modules/*/; do ./autocert-cli module-pack "$d" dist; done
+          ./autocert-cli module-catalog dist

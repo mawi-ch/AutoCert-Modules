@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.f5-bigip",
+  "version": "1.0.0",
+  "name": "F5 BIG-IP",
+  "publisher": "AutoCert",
+  "vendor": "F5",
+  "category": "loadbalancer",
+  "description": {
+    "de": "Lädt Zertifikat und Schlüssel als Dateien über iControl REST hoch (file-transfer/uploads) und installiert sie unter einem festen Namen (sys crypto cert/key). Das SSL-Profil verweist danach weiter auf diesen Namen.",
+    "en": "Uploads certificate and key as files through iControl REST (file-transfer/uploads) and installs them under a fixed name (sys crypto cert/key). The SSL profile keeps referring to that name."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse des BIG-IP", "en": "BIG-IP address"}, "placeholder": "https://bigip01.example.com", "required": true},
+    {"key": "cert_name", "label": {"de": "Objektname", "en": "Object name"}, "placeholder": "portal",
+     "hint": {"de": "Leer: Name des Zertifikats in AutoCert.", "en": "Empty: the certificate's name in AutoCert."}},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "username", "label": {"de": "Benutzer", "en": "User"}, "required": true},
+    {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
+  ],
+  "auth": {"type": "basic", "username": "{{cred.username|raw}}", "password": "{{cred.password|raw}}"},
+  "actions": {
+    "deploy": [
+      {
+        "name": "upload-cert",
+        "method": "POST",
+        "path": "/mgmt/shared/file-transfer/uploads/{{cfg.cert_name ?? cert.slug|url}}.crt",
+        "headers": {"Content-Type": "application/octet-stream", "Content-Range": "{{cert.fullchain|range}}"},
+        "body": "{{cert.fullchain|pem}}"
+      },
+      {
+        "name": "upload-key",
+        "method": "POST",
+        "path": "/mgmt/shared/file-transfer/uploads/{{cfg.cert_name ?? cert.slug|url}}.key",
+        "headers": {"Content-Type": "application/octet-stream", "Content-Range": "{{cert.key|range}}"},
+        "body": "{{cert.key|pem}}"
+      },
+      {
+        "name": "install-cert",
+        "method": "POST",
+        "path": "/mgmt/tm/sys/crypto/cert",
+        "body": "{\"command\": \"install\", \"name\": \"{{cfg.cert_name ?? cert.slug|jsonpart}}\", \"from-local-file\": \"/var/config/rest/downloads/{{cfg.cert_name ?? cert.slug|jsonpart}}.crt\"}"
+      },
+      {
+        "name": "install-key",
+        "method": "POST",
+        "path": "/mgmt/tm/sys/crypto/key",
+        "body": "{\"command\": \"install\", \"name\": \"{{cfg.cert_name ?? cert.slug|jsonpart}}\", \"from-local-file\": \"/var/config/rest/downloads/{{cfg.cert_name ?? cert.slug|jsonpart}}.key\"}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "name": "upload with replace",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "portal"}, "cred": {"username": "bal", "password": "pw"}},
+      "responses": [{"request": "POST /access/addcert", "body": "<Response stat=\"200\" code=\"ok\"><Success>Command completed ok</Success></Response>"}],
+      "expect": [{"request": "POST /access/addcert?cert=portal&replace=1", "headers": {"Authorization": "Basic YmFsOnB3", "Content-Type": "application/octet-stream"},
+                  "body_contains": ["TEST-LEAF", "TEST-ISSUER", "TEST-KEY"]}]
+    },
+    {
+      "name": "error answer",
+      "action": "deploy",
+      "values": {"cred": {"username": "bal", "password": "pw"}},
+      "responses": [{"request": "POST /access/addcert", "body": "<Response stat=\"422\" code=\"fail\"><Error>Invalid certificate</Error></Response>"}],
+      "expect": [{"request": "POST /access/addcert?cert=web_portal&replace=1"}],
+      "expect_error": true
+    }
+  ]
+}

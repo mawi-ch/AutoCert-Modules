@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "name": "upsert two values, signed",
+      "action": "present",
+      "values": {"cred": {"zone_id": "Z1", "access_key_id": "AKID", "secret_access_key": "s"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "b", "values": "a\nb"}},
+      "expect": [{"request": "POST /2013-04-01/hostedzone/Z1/rrset/", "host": "route53.amazonaws.com", "headers": {"Content-Type": "text/xml", "X-Amz-Date": "20260102T030405Z"},
+                  "body_contains": ["<Action>UPSERT</Action>", "<Name>_acme-challenge.example.com.</Name>", "<ResourceRecord><Value>&quot;a&quot;</Value></ResourceRecord><ResourceRecord><Value>&quot;b&quot;</Value></ResourceRecord>"]}]
+    },
+    {
+      "name": "delete the last value",
+      "action": "cleanup",
+      "values": {"cred": {"zone_id": "Z1", "access_key_id": "AKID", "secret_access_key": "s"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "a", "values": ""}},
+      "expect": [{"request": "POST /2013-04-01/hostedzone/Z1/rrset/", "body_contains": ["<Action>DELETE</Action>", "<Value>&quot;a&quot;</Value>"]}]
+    }
+  ]
+}

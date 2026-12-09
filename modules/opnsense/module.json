@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.opnsense",
+  "version": "1.0.0",
+  "name": "OPNsense",
+  "publisher": "AutoCert",
+  "vendor": "Deciso",
+  "category": "firewall",
+  "description": {
+    "de": "Aktualisiert ein Zertifikat im Trust-Bereich von OPNsense (ab 24.7) über die API: gibt es die Beschreibung schon, wird es überschrieben (Bindungen bleiben), sonst neu importiert.",
+    "en": "Updates a certificate in the OPNsense trust store (24.7 or later) through the API: if the description exists it is overwritten (bindings stay), otherwise it is imported."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der OPNsense", "en": "OPNsense address"}, "placeholder": "https://opnsense.example.com", "required": true},
+    {"key": "cert_name", "label": {"de": "Beschreibung des Zertifikats", "en": "Certificate description"}, "placeholder": "AutoCert portal", "required": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "required": true},
+    {"key": "api_secret", "label": {"de": "API-Secret", "en": "API secret"}, "secret": true, "required": true,
+     "hint": {"de": "Benutzer mit dem Recht System: Certificate Manager.", "en": "User with the privilege System: Certificate Manager."}}
+  ],
+  "auth": {"type": "basic", "username": "{{cred.api_key|raw}}", "password": "{{cred.api_secret|raw}}"},
+  "actions": {
+    "deploy": [
+      {
+        "name": "find",
+        "continue_on_error": true,
+        "method": "GET",
+        "path": "/api/trust/cert/search?searchPhrase={{cfg.cert_name|form}}",
+        "extract": {"uuid": "json:rows[descr={{cfg.cert_name|raw}}].uuid"}
+      },
+      {
+        "name": "update",
+        "when": "ok:find",
+        "method": "POST",
+        "path": "/api/trust/cert/set/{{var.uuid|url}}",
+        "body": "{\"cert\": {\"action\": \"import\", \"descr\": {{cfg.cert_name|json}}, \"crt_payload\": {{cert.fullchain|json}}, \"prv_payload\": {{cert.key|json}} } }",
+        "expect_text": "\"saved\""
+      },
+      {
+        "name": "add",
+        "when": "failed:find",
+        "method": "POST",
+        "path": "/api/trust/cert/add",
+        "body": "{\"cert\": {\"action\": \"import\", \"descr\": {{cfg.cert_name|json}}, \"crt_payload\": {{cert.fullchain|json}}, \"prv_payload\": {{cert.key|json}} } }",
+        "expect_text": "\"saved\""
+      }
+    ]
+  }
+}

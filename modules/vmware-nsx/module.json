@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.vmware-nsx",
+  "version": "1.0.0",
+  "name": "VMware NSX Manager",
+  "publisher": "AutoCert",
+  "vendor": "Broadcom VMware",
+  "category": "network",
+  "description": {
+    "de": "Importiert das Zertifikat in die Trust-Verwaltung von NSX und wendet es auf die Cluster-VIP und/oder einen Manager-Knoten an (NSX 3.2 oder neuer).",
+    "en": "Imports the certificate into NSX trust management and applies it to the cluster VIP and/or a manager node (NSX 3.2 or later)."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse des NSX Managers", "en": "NSX Manager address"}, "placeholder": "https://nsx.example.com", "required": true},
+    {"key": "apply_cluster", "label": {"de": "Auf die Cluster-VIP anwenden", "en": "Apply to the cluster VIP"}, "type": "checkbox", "default": true},
+    {"key": "node_id", "label": {"de": "Knoten-ID (optional)", "en": "Node ID (optional)"},
+     "hint": {"de": "UUID eines Manager-Knotens, wenn das Zertifikat auch für dessen API gelten soll.", "en": "UUID of a manager node if the certificate should also be used for its API."}},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "username", "label": {"de": "Benutzer", "en": "User"}, "placeholder": "admin", "required": true},
+    {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
+  ],
+  "auth": {"type": "basic", "username": "{{cred.username|raw}}", "password": "{{cred.password|raw}}"},
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/api/v1/trust-management/certificates?action=import",
+        "body": "{\"display_name\": \"autocert_{{run.timestamp|jsonpart}}\", \"pem_encoded\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}}",
+        "extract": {"id": "json:results.0.id"}
+      },
+      {
+        "name": "apply-cluster",
+        "when": "cfg.apply_cluster",
+        "method": "POST",
+        "path": "/api/v1/trust-management/certificates/{{var.id|url}}?action=apply_certificate&service_type=MGMT_CLUSTER"
+      },
+      {
+        "name": "apply-node",
+        "when": "cfg.node_id",
+        "method": "POST",
+        "path": "/api/v1/trust-management/certificates/{{var.id|url}}?action=apply_certificate&service_type=API&node_id={{cfg.node_id|form}}"
+      }
+    ]
+  }
+}

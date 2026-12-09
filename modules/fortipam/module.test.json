@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "name": "import and bind the gateway",
+      "action": "deploy",
+      "values": {"cfg": {"bind_pam_gateway": "true"}, "cred": {"api_token": "tok"}},
+      "expect": [
+        {"request": "POST /api/v2/monitor/vpn-certificate/local/import", "body_contains": ["\"certname\": \"autocert_pam_20260102_030405\"", "\"scope\": \"global\""]},
+        {"request": "PUT /api/v2/cmdb/ztna/web-portal", "body": "{\"server-cert\": \"autocert_pam_20260102_030405\"}"}
+      ]
+    }
+  ]
+}

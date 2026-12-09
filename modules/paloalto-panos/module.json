@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.paloalto-panos",
+  "version": "1.0.0",
+  "name": "Palo Alto Networks (PAN-OS)",
+  "publisher": "AutoCert",
+  "vendor": "Palo Alto Networks",
+  "category": "firewall",
+  "description": {
+    "de": "Importiert Zertifikat und Schlüssel über die PAN-OS XML-API unter einem festen Namen und committet optional (nur die Änderungen des API-Administrators, wenn angegeben).",
+    "en": "Imports certificate and key through the PAN-OS XML API under a fixed name and optionally commits (only the API administrator's changes if given)."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der Firewall", "en": "Firewall address"}, "placeholder": "https://fw01.example.com", "required": true},
+    {"key": "cert_name", "label": {"de": "Zertifikatsname auf der Firewall", "en": "Certificate name on the firewall"}, "placeholder": "autocert-portal",
+     "hint": {"de": "Leer: Name des Zertifikats in AutoCert. Denselben Namen einmalig im SSL/TLS-Dienstprofil auswählen.", "en": "Empty: the certificate's name in AutoCert. Select the same name once in the SSL/TLS service profile."}},
+    {"key": "commit", "label": {"de": "Danach committen", "en": "Commit afterwards"}, "type": "checkbox", "default": false},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_key", "label": {"de": "API-Schlüssel", "en": "API key"}, "secret": true, "required": true,
+     "hint": {"de": "Erzeugt mit /api/?type=keygen für einen eigenen Administrator mit Rechten für Import und Commit.", "en": "Generated with /api/?type=keygen for a dedicated administrator allowed to import and commit."}},
+    {"key": "admin_user", "label": {"de": "Administrator des API-Schlüssels", "en": "Administrator of the API key"},
+     "hint": {"de": "Wenn gesetzt: Partial Commit nur mit dessen Änderungen. Leer: vollständiger Commit.", "en": "If set: partial commit of only this administrator's changes. Empty: full commit."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "import-cert",
+        "method": "POST",
+        "path": "/api/?type=import&category=certificate&format=pem&certificate-name={{cfg.cert_name ?? cert.slug|form}}",
+        "headers": {"X-PAN-KEY": "{{cred.api_key|raw}}", "Content-Type": "multipart/form-data; boundary=AutoCertPanOS7f3a91"},
+        "body": "--AutoCertPanOS7f3a91\r\nContent-Disposition: form-data; name=\"file\"; filename=\"cert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.fullchain|pem}}\r\n--AutoCertPanOS7f3a91--\r\n",
+        "expect_status": [200],
+        "expect_text": "status=\"success\""
+      },
+      {
+        "name": "import-key",
+        "method": "POST",
+        "path": "/api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name={{cfg.cert_name ?? cert.slug|form}}",
+        "headers": {"X-PAN-KEY": "{{cred.api_key|raw}}", "Content-Type": "multipart/form-data; boundary=AutoCertPanOS7f3a91"},
+        "body": "--AutoCertPanOS7f3a91\r\nContent-Disposition: form-data; name=\"file\"; filename=\"key.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertPanOS7f3a91--\r\n",
+        "expect_status": [200],
+        "expect_text": "status=\"success\""
+      },
+      {
+        "name": "commit-partial",
+        "when": "cfg.commit && cred.admin_user",
+        "method": "POST",
+        "path": "/api/",
+        "headers": {"X-PAN-KEY": "{{cred.api_key|raw}}", "Content-Type": "application/x-www-form-urlencoded"},
+        "body": "type=commit&cmd=%3Ccommit%3E%3Cpartial%3E%3Cadmin%3E%3Cmember%3E{{cred.admin_user|form}}%3C%2Fmember%3E%3C%2Fadmin%3E%3C%2Fpartial%3E%3C%2Fcommit%3E",
+        "expect_status": [200],
+        "expect_text": "status=\"success\""
+      },
+      {
+        "name": "commit",
+        "when": "cfg.commit && !cred.admin_user",
+        "method": "POST",
+        "path": "/api/",
+        "headers": {"X-PAN-KEY": "{{cred.api_key|raw}}", "Content-Type": "application/x-www-form-urlencoded"},
+        "body": "type=commit&cmd=%3Ccommit%3E%3C%2Fcommit%3E",
+        "expect_status": [200],
+        "expect_text": "status=\"success\""
+      }
+    ]
+  }
+}

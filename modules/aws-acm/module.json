@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.aws-acm",
+  "version": "1.0.0",
+  "name": "AWS Certificate Manager (ACM)",
+  "publisher": "AutoCert",
+  "vendor": "Amazon Web Services",
+  "category": "cloud",
+  "description": {
+    "de": "Importiert das Zertifikat in ACM (z. B. für Load Balancer und CloudFront). Mit ARN wird das bestehende Zertifikat neu importiert, sodass alle Verwendungen es behalten.",
+    "en": "Imports the certificate into ACM (e.g. for load balancers and CloudFront). With an ARN the existing certificate is reimported so all its uses keep it."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "ACM-Endpunkt der Region", "en": "ACM endpoint of the region"}, "placeholder": "https://acm.eu-central-1.amazonaws.com", "required": true,
+     "hint": {"de": "Für CloudFront: https://acm.us-east-1.amazonaws.com.", "en": "For CloudFront: https://acm.us-east-1.amazonaws.com."}},
+    {"key": "region", "label": {"de": "Region", "en": "Region"}, "placeholder": "eu-central-1", "required": true},
+    {"key": "certificate_arn", "label": {"de": "ARN des bestehenden Zertifikats", "en": "ARN of the existing certificate"},
+     "hint": {"de": "Leer beim ersten Mal; danach den ARN eintragen, damit neu importiert statt neu angelegt wird.", "en": "Empty the first time; then enter the ARN so it is reimported instead of created again."}}
+  ],
+  "fields": [
+    {"key": "access_key_id", "label": {"de": "Access Key ID", "en": "Access key ID"}, "required": true},
+    {"key": "secret_access_key", "label": {"de": "Secret Access Key", "en": "Secret access key"}, "secret": true, "required": true,
+     "hint": {"de": "IAM-Benutzer mit acm:ImportCertificate.", "en": "IAM user with acm:ImportCertificate."}}
+  ],
+  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "region": "{{cfg.region|raw}}", "service": "acm"},
+  "actions": {
+    "deploy": [
+      {
+        "name": "reimport",
+        "when": "cfg.certificate_arn",
+        "method": "POST",
+        "path": "/",
+        "headers": {"X-Amz-Target": "CertificateManager.ImportCertificate", "Content-Type": "application/x-amz-json-1.1"},
+        "body": "{\"CertificateArn\": {{cfg.certificate_arn|json}}, \"Certificate\": \"{{cert.pem|b64}}\", \"PrivateKey\": \"{{cert.key|b64}}\", \"CertificateChain\": \"{{cert.chain|b64}}\"}"
+      },
+      {
+        "name": "import",
+        "when": "!cfg.certificate_arn",
+        "method": "POST",
+        "path": "/",
+        "headers": {"X-Amz-Target": "CertificateManager.ImportCertificate", "Content-Type": "application/x-amz-json-1.1"},
+        "body": "{\"Certificate\": \"{{cert.pem|b64}}\", \"PrivateKey\": \"{{cert.key|b64}}\", \"CertificateChain\": \"{{cert.chain|b64}}\"}",
+        "extract": {"arn": "json:CertificateArn"}
+      }
+    ]
+  }
+}

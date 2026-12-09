@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.cloudflare-custom-cert",
+  "version": "1.0.0",
+  "name": "Cloudflare custom certificate",
+  "publisher": "AutoCert",
+  "vendor": "Cloudflare",
+  "category": "cloud",
+  "description": {
+    "de": "Lädt das Zertifikat als eigenes Edge-Zertifikat (Custom SSL) einer Cloudflare-Zone hoch. Mit Zertifikats-ID wird das bestehende ersetzt, sonst ein neues angelegt.",
+    "en": "Uploads the certificate as a custom edge certificate (custom SSL) of a Cloudflare zone. With a certificate ID the existing one is replaced, otherwise a new one is created."
+  },
+  "needs_private_key": true,
+  "base_url": "https://api.cloudflare.com",
+  "config_fields": [
+    {"key": "zone_id", "label": {"de": "Zonen-ID", "en": "Zone ID"}, "required": true},
+    {"key": "custom_certificate_id", "label": {"de": "ID des bestehenden eigenen Zertifikats", "en": "ID of the existing custom certificate"},
+     "hint": {"de": "Leer beim ersten Mal; danach die ID aus dem Cloudflare-Dashboard eintragen, damit erneuert statt neu angelegt wird.", "en": "Empty the first time; then enter the ID from the Cloudflare dashboard so it is renewed instead of created again."}},
+    {"key": "bundle_method", "label": {"de": "Bundle-Methode", "en": "Bundle method"}, "default": "force", "placeholder": "force",
+     "hint": {"de": "force: Kette wie geliefert; ubiquitous oder optimal: Cloudflare baut die Kette.", "en": "force: chain as supplied; ubiquitous or optimal: Cloudflare builds the chain."}}
+  ],
+  "fields": [
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "Token mit der Berechtigung Zone → SSL and Certificates → Edit.", "en": "Token with the permission Zone → SSL and Certificates → Edit."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "replace",
+        "when": "cfg.custom_certificate_id",
+        "method": "PATCH",
+        "path": "/client/v4/zones/{{cfg.zone_id|url}}/custom_certificates/{{cfg.custom_certificate_id|url}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"certificate\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}, \"bundle_method\": {{cfg.bundle_method|json}}}"
+      },
+      {
+        "name": "create",
+        "when": "!cfg.custom_certificate_id",
+        "method": "POST",
+        "path": "/client/v4/zones/{{cfg.zone_id|url}}/custom_certificates",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"certificate\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}, \"bundle_method\": {{cfg.bundle_method|json}}}"
+      }
+    ]
+  }
+}

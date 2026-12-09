@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.pfsense",
+  "version": "1.0.0",
+  "name": "pfSense (REST API package)",
+  "publisher": "AutoCert",
+  "vendor": "Netgate",
+  "category": "firewall",
+  "description": {
+    "de": "Aktualisiert ein Zertifikat über die REST API v2 des Pakets pfSense-pkg-RESTAPI: gibt es die Beschreibung schon, wird es überschrieben (Bindungen bleiben), sonst neu angelegt.",
+    "en": "Updates a certificate through the REST API v2 of the pfSense-pkg-RESTAPI package: if the description exists it is overwritten (bindings stay), otherwise it is created."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der pfSense", "en": "pfSense address"}, "placeholder": "https://pfsense.example.com", "required": true},
+    {"key": "cert_name", "label": {"de": "Beschreibung des Zertifikats", "en": "Certificate description"}, "placeholder": "AutoCert portal", "required": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "secret": true, "required": true,
+     "hint": {"de": "Unter System → REST API → Keys erzeugen; das Paket muss installiert sein.", "en": "Create it under System → REST API → Keys; the package must be installed."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "find",
+        "continue_on_error": true,
+        "method": "GET",
+        "path": "/api/v2/system/certificates?descr={{cfg.cert_name|form}}",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "extract": {"id": "json:data[descr={{cfg.cert_name|raw}}].id"}
+      },
+      {
+        "name": "update",
+        "when": "ok:find",
+        "method": "PATCH",
+        "path": "/api/v2/system/certificate",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "{\"id\": {{var.id|jsonpart}}, \"descr\": {{cfg.cert_name|json}}, \"crt\": {{cert.fullchain|json}}, \"prv\": {{cert.key|json}}}"
+      },
+      {
+        "name": "create",
+        "when": "failed:find",
+        "method": "POST",
+        "path": "/api/v2/system/certificate",
+        "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
+        "body": "{\"descr\": {{cfg.cert_name|json}}, \"type\": \"server\", \"crt\": {{cert.fullchain|json}}, \"prv\": {{cert.key|json}}}"
+      }
+    ]
+  }
+}

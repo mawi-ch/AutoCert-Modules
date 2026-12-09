@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {
+      "name": "write a new version",
+      "action": "deploy",
+      "values": {"cfg": {"path": "certs/portal web"}, "cred": {"token": "hvs.x"}},
+      "expect": [{"request": "POST /v1/secret/data/certs/portal%20web", "headers": {"X-Vault-Token": "hvs.x"}, "body_contains": ["\"common_name\": \"portal.example.com\"", "\"private_key\": \"-----BEGIN PRIVATE KEY"]}]
+    }
+  ]
+}

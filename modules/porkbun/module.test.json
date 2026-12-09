@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "present",
+      "action": "present",
+      "values": {"cred": {"zone": "example.com", "api_key": "pk1", "secret_api_key": "sk1"}, "rec": {"name": "_acme-challenge", "value": "v", "values": "v"}},
+      "responses": [{"request": "POST /api/json/v3/dns/create/example.com", "body": "{\"status\":\"SUCCESS\",\"id\":106926659}"}],
+      "expect": [{"request": "POST /api/json/v3/dns/create/example.com", "body_contains": ["\"secretapikey\": \"sk1\"", "\"ttl\": \"600\""]}],
+      "expect_vars": {"id": "106926659"}
+    },
+    {
+      "name": "cleanup",
+      "action": "cleanup",
+      "values": {"cred": {"zone": "example.com", "api_key": "pk1", "secret_api_key": "sk1"}, "var": {"id": "106926659"}},
+      "expect": [{"request": "POST /api/json/v3/dns/delete/example.com/106926659"}]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "name": "import and set as default",
+      "action": "deploy",
+      "values": {"cfg": {"set_default_smtp": "true"}, "cred": {"api_token": "tok"}},
+      "expect": [
+        {"request": "POST /api/v1/CertLocal/autocert_20260102_030405", "headers": {"Authorization": "Bearer tok"}, "body_contains": ["\"private_key\": \"-----BEGIN PRIVATE KEY-----\\nTEST-KEY"]},
+        {"request": "PUT /api/v1/SysCertificateSetting", "body": "{\"default_certificate\": \"autocert_20260102_030405\"}"}
+      ]
+    }
+  ]
+}

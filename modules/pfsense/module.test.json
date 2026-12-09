@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "name": "existing certificate with id 0",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "portal"}, "cred": {"api_key": "k"}},
+      "responses": [{"request": "GET /api/v2/system/certificates", "body": "{\"code\":200,\"data\":[{\"id\":0,\"descr\":\"portal\"}]}"}],
+      "expect": [
+        {"request": "GET /api/v2/system/certificates?descr=portal", "headers": {"X-API-Key": "k"}},
+        {"request": "PATCH /api/v2/system/certificate", "body_contains": ["{\"id\": 0, \"descr\": \"portal\""]}
+      ]
+    },
+    {
+      "name": "create",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "portal"}, "cred": {"api_key": "k"}},
+      "responses": [{"request": "GET /api/v2/system/certificates", "body": "{\"code\":200,\"data\":[]}"}],
+      "expect": [{"request": "GET /api/v2/system/certificates?descr=portal"}, {"request": "POST /api/v2/system/certificate", "body_contains": ["\"type\": \"server\""]}]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.infoblox",
+  "version": "1.0.0",
+  "name": "Infoblox NIOS (WAPI)",
+  "publisher": "AutoCert",
+  "vendor": "Infoblox",
+  "category": "global",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Infoblox WAPI an und löscht ihn danach anhand der Objekt-Referenz.",
+    "en": "Creates the _acme-challenge TXT through the Infoblox WAPI and deletes it afterwards by object reference."
+  },
+  "fields": [
+    {"key": "base_url", "label": {"de": "Adresse des Grid Masters", "en": "Grid Master address"}, "placeholder": "https://gm.example.com", "required": true},
+    {"key": "wapi_version", "label": {"de": "WAPI-Version", "en": "WAPI version"}, "default": "v2.12", "placeholder": "v2.12"},
+    {"key": "view", "label": {"de": "DNS-View", "en": "DNS view"}, "default": "default", "placeholder": "default"},
+    {"key": "username", "label": {"de": "Benutzer", "en": "User"}, "required": true},
+    {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false}
+  ],
+  "auth": {"type": "basic", "username": "{{cred.username|raw}}", "password": "{{cred.password|raw}}"},
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/wapi/{{cred.wapi_version|url}}/record:txt",
+        "body": "{\"name\": {{rec.fqdn|json}}, \"text\": {{rec.value|json}}, \"view\": {{cred.view|json}}, \"ttl\": 60, \"use_ttl\": true}",
+        "expect_status": [201],
+        "extract": {"ref": "json:"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/wapi/{{cred.wapi_version|url}}/{{var.ref|urlpath}}",
+        "expect_status": [200, 404]
+      }
+    ]
+  }
+}

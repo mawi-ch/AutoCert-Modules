@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.fortigate",
+  "version": "1.0.0",
+  "name": "Fortinet FortiGate",
+  "publisher": "AutoCert",
+  "vendor": "Fortinet",
+  "category": "firewall",
+  "description": {
+    "de": "Importiert Zertifikat und Schlüssel über die FortiOS REST API (v2) als neues lokales Zertifikat und bindet es optional an SSL-VPN, Admin-Oberfläche und VIPs.",
+    "en": "Imports certificate and key through the FortiOS REST API (v2) as a new local certificate and optionally binds it to SSL VPN, the admin GUI and VIPs."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der FortiGate", "en": "FortiGate address"}, "placeholder": "https://fw01.example.com:8443", "required": true},
+    {"key": "vdom", "label": {"de": "VDOM", "en": "VDOM"}, "placeholder": "root", "default": "root"},
+    {"key": "bind_sslvpn", "label": {"de": "An SSL-VPN binden", "en": "Bind to SSL VPN"}, "type": "checkbox", "default": false},
+    {"key": "bind_admin_gui", "label": {"de": "An Admin-Oberfläche binden", "en": "Bind to the admin GUI"}, "type": "checkbox", "default": false},
+    {"key": "bind_vip_names", "label": {"de": "VIPs (eine pro Zeile)", "en": "VIPs (one per line)"}, "type": "textarea",
+     "hint": {"de": "Server-Load-Balancing-VIPs, deren ssl-certificate auf das neue Zertifikat zeigen soll.", "en": "Server load balancing VIPs whose ssl-certificate should point to the new certificate."}},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false,
+     "hint": {"de": "Nur solange die FortiGate ein selbstsigniertes Zertifikat hat.", "en": "Only while the FortiGate has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "REST-API-Administrator mit Schreibrecht auf VPN-Zertifikate (und System/Firewall, wenn du bindest).", "en": "REST API administrator with write access to VPN certificates (and system/firewall if you bind)."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/api/v2/monitor/vpn-certificate/local/import?vdom={{cfg.vdom|form}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"type\": \"regular\", \"certname\": \"autocert_{{run.timestamp|jsonpart}}\", \"scope\": \"vdom\", \"file_content\": \"{{cert.fullchain|b64}}\", \"key_file_content\": \"{{cert.key|b64}}\"}"
+      },
+      {
+        "name": "bind-sslvpn",
+        "when": "cfg.bind_sslvpn",
+        "method": "PUT",
+        "path": "/api/v2/cmdb/vpn.ssl/settings?vdom={{cfg.vdom|form}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"servercert\": \"autocert_{{run.timestamp|jsonpart}}\"}"
+      },
+      {
+        "name": "bind-admin-gui",
+        "when": "cfg.bind_admin_gui",
+        "method": "PUT",
+        "path": "/api/v2/cmdb/system/global",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"admin-server-cert\": \"autocert_{{run.timestamp|jsonpart}}\"}"
+      },
+      {
+        "name": "bind-vip",
+        "foreach": "cfg.bind_vip_names",
+        "method": "PUT",
+        "path": "/api/v2/cmdb/firewall/vip/{{item|url}}?vdom={{cfg.vdom|form}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"ssl-certificate\": \"autocert_{{run.timestamp|jsonpart}}\"}"
+      }
+    ]
+  }
+}

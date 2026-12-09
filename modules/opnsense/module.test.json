@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "name": "existing certificate is overwritten",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "AutoCert portal"}, "cred": {"api_key": "k", "api_secret": "s"}},
+      "responses": [
+        {"request": "GET /api/trust/cert/search", "body": "{\"rows\":[{\"uuid\":\"u-1\",\"descr\":\"other\"},{\"uuid\":\"u-2\",\"descr\":\"AutoCert portal\"}]}"},
+        {"request": "POST /api/trust/cert/set/", "body": "{\"result\":\"saved\"}"}
+      ],
+      "expect": [
+        {"request": "GET /api/trust/cert/search?searchPhrase=AutoCert+portal", "headers": {"Authorization": "Basic azpz"}},
+        {"request": "POST /api/trust/cert/set/u-2", "body_contains": ["\"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nTEST-LEAF", "\"prv_payload\""]}
+      ]
+    },
+    {
+      "name": "new certificate",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "new"}, "cred": {"api_key": "k", "api_secret": "s"}},
+      "responses": [
+        {"request": "GET /api/trust/cert/search", "body": "{\"rows\":[]}"},
+        {"request": "POST /api/trust/cert/add", "body": "{\"result\":\"saved\",\"uuid\":\"u-9\"}"}
+      ],
+      "expect": [{"request": "GET /api/trust/cert/search?searchPhrase=new"}, {"request": "POST /api/trust/cert/add"}]
+    }
+  ]
+}

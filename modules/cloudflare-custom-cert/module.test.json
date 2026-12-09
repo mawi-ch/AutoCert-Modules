@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "create",
+      "action": "deploy",
+      "values": {"cfg": {"zone_id": "z1"}, "cred": {"api_token": "cf"}},
+      "expect": [{"request": "POST /client/v4/zones/z1/custom_certificates", "host": "api.cloudflare.com", "headers": {"Authorization": "Bearer cf"}, "body_contains": ["\"bundle_method\": \"force\""]}]
+    },
+    {
+      "name": "replace",
+      "action": "deploy",
+      "values": {"cfg": {"zone_id": "z1", "custom_certificate_id": "c9", "bundle_method": "ubiquitous"}, "cred": {"api_token": "cf"}},
+      "expect": [{"request": "PATCH /client/v4/zones/z1/custom_certificates/c9", "body_contains": ["\"bundle_method\": \"ubiquitous\""]}]
+    }
+  ]
+}

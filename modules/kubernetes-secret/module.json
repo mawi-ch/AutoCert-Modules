@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.kubernetes-secret",
+  "version": "1.0.0",
+  "name": "Kubernetes TLS secret",
+  "publisher": "AutoCert",
+  "vendor": "Kubernetes",
+  "category": "devops",
+  "description": {
+    "de": "Schreibt Zertifikat und Schlüssel als Secret vom Typ kubernetes.io/tls über die Kubernetes-API (ersetzen, sonst anlegen). Ingress-Controller übernehmen es ohne Neustart.",
+    "en": "Writes certificate and key as a secret of type kubernetes.io/tls through the Kubernetes API (replace, otherwise create). Ingress controllers pick it up without a restart."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse des API-Servers", "en": "API server address"}, "placeholder": "https://k8s-api.example.com:6443", "required": true},
+    {"key": "namespace", "label": {"de": "Namespace", "en": "Namespace"}, "placeholder": "default", "default": "default"},
+    {"key": "secret_name", "label": {"de": "Name des Secrets", "en": "Secret name"}, "placeholder": "portal-tls", "required": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange der Dienst ein selbstsigniertes Zertifikat hat.", "en": "Only while the service has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "token", "label": {"de": "Service-Account-Token", "en": "Service account token"}, "secret": true, "required": true,
+     "hint": {"de": "Token eines Service Accounts mit get/create/update auf secrets im Namespace.", "en": "Token of a service account with get/create/update on secrets in the namespace."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "replace",
+        "continue_on_error": true,
+        "method": "PUT",
+        "path": "/api/v1/namespaces/{{cfg.namespace|url}}/secrets/{{cfg.secret_name|url}}",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "body": "{\"apiVersion\": \"v1\", \"kind\": \"Secret\", \"metadata\": {\"name\": {{cfg.secret_name|json}}, \"namespace\": {{cfg.namespace|json}}, \"labels\": {\"app.kubernetes.io/managed-by\": \"autocert\"} }, \"type\": \"kubernetes.io/tls\", \"data\": {\"tls.crt\": \"{{cert.fullchain|b64}}\", \"tls.key\": \"{{cert.key|b64}}\"} }"
+      },
+      {
+        "name": "create",
+        "when": "failed:replace",
+        "method": "POST",
+        "path": "/api/v1/namespaces/{{cfg.namespace|url}}/secrets",
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "body": "{\"apiVersion\": \"v1\", \"kind\": \"Secret\", \"metadata\": {\"name\": {{cfg.secret_name|json}}, \"namespace\": {{cfg.namespace|json}}, \"labels\": {\"app.kubernetes.io/managed-by\": \"autocert\"} }, \"type\": \"kubernetes.io/tls\", \"data\": {\"tls.crt\": \"{{cert.fullchain|b64}}\", \"tls.key\": \"{{cert.key|b64}}\"} }"
+      }
+    ]
+  }
+}

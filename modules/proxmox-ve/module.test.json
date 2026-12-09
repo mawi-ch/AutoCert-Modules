@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "upload with default node",
+      "action": "deploy",
+      "values": {"cred": {"api_token": "root@pam!ac=123"}},
+      "expect": [{"request": "POST /api2/json/nodes/localhost/certificates/custom", "headers": {"Authorization": "PVEAPIToken=root@pam!ac=123"}, "body_contains": ["\"force\": 1, \"restart\": 1", "TEST-ISSUER"]}]
+    },
+    {
+      "name": "named node",
+      "action": "deploy",
+      "values": {"cfg": {"node": "pve 01"}, "cred": {"api_token": "t"}},
+      "expect": [{"request": "POST /api2/json/nodes/pve%2001/certificates/custom"}]
+    }
+  ]
+}

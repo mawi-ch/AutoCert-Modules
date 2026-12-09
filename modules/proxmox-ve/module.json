@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.proxmox-ve",
+  "version": "1.0.0",
+  "name": "Proxmox VE",
+  "publisher": "AutoCert",
+  "vendor": "Proxmox",
+  "category": "hypervisor",
+  "description": {"de": "Setzt das eigene Zertifikat des Knotens (pveproxy) über die Proxmox VE API und startet die Oberfläche neu.", "en": "Sets the node's custom certificate (pveproxy) through the Proxmox VE API and restarts the web interface."},
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse", "en": "Address"}, "placeholder": "https://host.example.com:8006", "required": true},
+    {"key": "node", "label": {"de": "Knoten-Name (wie in der Oberfläche, z. B. pve01)", "en": "Node name (as in the GUI, e.g. pve01)"}, "default": "localhost", "placeholder": "localhost"},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true, "placeholder": "root@pam!autocert=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+     "hint": {"de": "Token mit dem Recht Sys.Modify auf /nodes/<Knoten> (ohne Präfix PVEAPIToken=).", "en": "Token with Sys.Modify on /nodes/<node> (without the prefix PVEAPIToken=)."}}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "set-custom-cert",
+        "method": "POST",
+        "path": "/api2/json/nodes/{{cfg.node|url}}/certificates/custom",
+        "headers": {"Authorization": "PVEAPIToken={{cred.api_token|raw}}"},
+        "body": "{\"certificates\": {{cert.fullchain|json}}, \"key\": {{cert.key|json}}, \"force\": 1, \"restart\": 1}"
+      }
+    ]
+  }
+}

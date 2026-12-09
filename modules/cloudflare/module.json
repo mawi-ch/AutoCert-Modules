@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.cloudflare",
+  "version": "1.0.0",
+  "name": "Cloudflare DNS",
+  "publisher": "AutoCert",
+  "vendor": "Cloudflare",
+  "category": "global",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Cloudflare API (v4) an und löscht ihn danach anhand der Record-ID.",
+    "en": "Creates the _acme-challenge TXT through the Cloudflare API (v4) and deletes it afterwards by record ID."
+  },
+  "base_url": "https://api.cloudflare.com",
+  "fields": [
+    {"key": "zone_id", "label": {"de": "Zonen-ID", "en": "Zone ID"}, "required": true,
+     "hint": {"de": "Im Dashboard der Domain rechts unter API.", "en": "In the domain's dashboard on the right under API."}},
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "Token mit Zone → DNS → Edit, auf diese Zone beschränkt.", "en": "Token with Zone → DNS → Edit, restricted to this zone."}}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/client/v4/zones/{{cred.zone_id|url}}/dns_records",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"type\": \"TXT\", \"name\": {{rec.fqdn|json}}, \"content\": {{rec.value|json}}, \"ttl\": 60}",
+        "extract": {"id": "json:result.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/client/v4/zones/{{cred.zone_id|url}}/dns_records/{{var.id|url}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "expect_status": [200, 404]
+      }
+    ]
+  }
+}

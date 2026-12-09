@@ -1,0 +1,4 @@
+dist/
+*.key
+*.seed
+module.json.sig

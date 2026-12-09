@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "name": "import, admin GUI and two VIPs",
+      "action": "deploy",
+      "values": {
+        "cfg": {"bind_admin_gui": "true", "bind_vip_names": "vip-web\nvip mail"},
+        "cred": {"api_token": "tok-123"}
+      },
+      "expect": [
+        {"request": "POST /api/v2/monitor/vpn-certificate/local/import?vdom=root", "host": "appliance.example",
+         "headers": {"Authorization": "Bearer tok-123"}, "body_contains": ["\"certname\": \"autocert_20260102_030405\"", "\"scope\": \"vdom\"", "\"key_file_content\": \"LS0t"]},
+        {"request": "PUT /api/v2/cmdb/system/global", "body": "{\"admin-server-cert\": \"autocert_20260102_030405\"}"},
+        {"request": "PUT /api/v2/cmdb/firewall/vip/vip-web?vdom=root", "body": "{\"ssl-certificate\": \"autocert_20260102_030405\"}"},
+        {"request": "PUT /api/v2/cmdb/firewall/vip/vip%20mail?vdom=root"}
+      ]
+    },
+    {
+      "name": "SSL VPN in another VDOM, import rejected",
+      "action": "deploy",
+      "values": {"cfg": {"vdom": "dmz", "bind_sslvpn": "true"}, "cred": {"api_token": "tok-123"}},
+      "responses": [{"request": "POST /api/v2/monitor/vpn-certificate/local/import", "status": 403, "body": "{\"status\":\"error\"}"}],
+      "expect": [{"request": "POST /api/v2/monitor/vpn-certificate/local/import?vdom=dmz"}],
+      "expect_error": true
+    }
+  ]
+}

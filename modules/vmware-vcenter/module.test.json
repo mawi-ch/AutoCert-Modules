@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "name": "session, replace, logout",
+      "action": "deploy",
+      "values": {"cred": {"username": "administrator@vsphere.local", "password": "pw"}},
+      "responses": [{"request": "POST /api/session", "status": 201, "body": "\"b00a7c6e2f\""}],
+      "expect": [
+        {"request": "POST /api/session", "headers": {"Authorization": "Basic YWRtaW5pc3RyYXRvckB2c3BoZXJlLmxvY2FsOnB3"}},
+        {"request": "PUT /api/vcenter/certificate-management/vcenter/tls", "headers": {"vmware-api-session-id": "b00a7c6e2f", "Authorization": ""}, "body_contains": ["\"root_cert\": \"-----BEGIN CERTIFICATE-----\\nTEST-ISSUER"]},
+        {"request": "DELETE /api/session", "headers": {"vmware-api-session-id": "b00a7c6e2f"}}
+      ]
+    }
+  ]
+}

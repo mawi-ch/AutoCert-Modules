@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "present and remember the numeric id",
+      "action": "present",
+      "values": {"cred": {"zone_name": "example.ch", "api_token": "t"}, "rec": {"fqdn": "_acme-challenge.www.example.ch", "name": "_acme-challenge.www", "value": "v1", "values": "v1"}},
+      "responses": [{"request": "POST /2/zones/example.ch/records", "body": "{\"result\":\"success\",\"data\":{\"id\":4711}}"}],
+      "expect": [{"request": "POST /2/zones/example.ch/records", "body": "{\"source\": \"_acme-challenge.www\", \"type\": \"TXT\", \"target\": \"v1\", \"ttl\": 60}"}],
+      "expect_vars": {"id": "4711"}
+    },
+    {
+      "name": "cleanup",
+      "action": "cleanup",
+      "values": {"cred": {"zone_name": "example.ch", "api_token": "t"}, "var": {"id": "4711"}},
+      "expect": [{"request": "DELETE /2/zones/example.ch/records/4711"}]
+    }
+  ]
+}

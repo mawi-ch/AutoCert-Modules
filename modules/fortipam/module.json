@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.fortipam",
+  "version": "1.0.0",
+  "name": "Fortinet FortiPAM",
+  "publisher": "AutoCert",
+  "vendor": "Fortinet",
+  "category": "firewall",
+  "description": {
+    "de": "Importiert Zertifikat und Schlüssel über die FortiPAM REST API und bindet es optional an Admin-Oberfläche und PAM-Gateway.",
+    "en": "Imports certificate and key through the FortiPAM REST API and optionally binds it to the admin GUI and the PAM gateway."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der FortiPAM", "en": "FortiPAM address"}, "placeholder": "https://pam.example.com", "required": true},
+    {"key": "bind_admin_gui", "label": {"de": "An Admin-Oberfläche binden", "en": "Bind to the admin GUI"}, "type": "checkbox", "default": false},
+    {"key": "bind_pam_gateway", "label": {"de": "An PAM-Gateway binden", "en": "Bind to the PAM gateway"}, "type": "checkbox", "default": false},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false}
+  ],
+  "fields": [
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/api/v2/monitor/vpn-certificate/local/import",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"type\": \"regular\", \"certname\": \"autocert_pam_{{run.timestamp|jsonpart}}\", \"scope\": \"global\", \"file_content\": \"{{cert.fullchain|b64}}\", \"key_file_content\": \"{{cert.key|b64}}\"}"
+      },
+      {
+        "name": "bind-admin-gui",
+        "when": "cfg.bind_admin_gui",
+        "method": "PUT",
+        "path": "/api/v2/cmdb/system/global",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"admin-server-cert\": \"autocert_pam_{{run.timestamp|jsonpart}}\"}"
+      },
+      {
+        "name": "bind-pam-gateway",
+        "when": "cfg.bind_pam_gateway",
+        "method": "PUT",
+        "path": "/api/v2/cmdb/ztna/web-portal",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"server-cert\": \"autocert_pam_{{run.timestamp|jsonpart}}\"}"
+      }
+    ]
+  }
+}

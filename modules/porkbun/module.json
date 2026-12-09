@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.porkbun",
+  "version": "1.0.0",
+  "name": "Porkbun DNS",
+  "publisher": "AutoCert",
+  "vendor": "Porkbun",
+  "category": "global",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Porkbun API (v3) an und löscht ihn danach anhand der Record-ID. API-Zugriff muss pro Domain aktiviert sein.",
+    "en": "Creates the _acme-challenge TXT through the Porkbun API (v3) and deletes it afterwards by record ID. API access must be enabled per domain."
+  },
+  "base_url": "https://api.porkbun.com",
+  "fields": [
+    {"key": "zone", "label": {"de": "Domain", "en": "Domain"}, "placeholder": "example.com", "required": true},
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "required": true},
+    {"key": "secret_api_key", "label": {"de": "Secret API-Key", "en": "Secret API key"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/api/json/v3/dns/create/{{cred.zone|url}}",
+        "body": "{\"apikey\": {{cred.api_key|json}}, \"secretapikey\": {{cred.secret_api_key|json}}, \"name\": {{rec.name|json}}, \"type\": \"TXT\", \"content\": {{rec.value|json}}, \"ttl\": \"600\"}",
+        "expect_text": "\"SUCCESS\"",
+        "extract": {"id": "json:id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "POST",
+        "path": "/api/json/v3/dns/delete/{{cred.zone|url}}/{{var.id|url}}",
+        "body": "{\"apikey\": {{cred.api_key|json}}, \"secretapikey\": {{cred.secret_api_key|json}}}"
+      }
+    ]
+  }
+}

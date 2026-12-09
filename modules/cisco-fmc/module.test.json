@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "token, existing object is updated",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "autocert-vpn"}, "cred": {"username": "api", "password": "pw"}},
+      "responses": [
+        {"request": "POST /api/fmc_platform/v1/auth/generatetoken", "status": 204, "headers": {"X-auth-access-token": "tok", "DOMAIN_UUID": "d-1"}},
+        {"request": "GET /api/fmc_config/v1/domain/d-1/object/internalcerts", "body": "{\"items\":[{\"name\":\"autocert-vpn\",\"id\":\"005056\"}]}"}
+      ],
+      "expect": [
+        {"request": "POST /api/fmc_platform/v1/auth/generatetoken", "headers": {"Authorization": "Basic YXBpOnB3"}},
+        {"request": "GET /api/fmc_config/v1/domain/d-1/object/internalcerts?limit=1000", "headers": {"X-auth-access-token": "tok"}},
+        {"request": "PUT /api/fmc_config/v1/domain/d-1/object/internalcerts/005056", "body_contains": ["\"id\": \"005056\"", "\"type\": \"InternalCertificate\""]}
+      ]
+    }
+  ]
+}

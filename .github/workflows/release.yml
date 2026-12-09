@@ -1,0 +1,68 @@
+name: release
+
+# A tag v<major>.<minor>.<patch> signs every module with MODULE_SIGNING_KEY and publishes
+# <id>.zip per module plus catalog.json as release assets.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip tags that already have a release
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.existing.outputs.skip != 'true'
+
+      - uses: actions/checkout@v4
+        if: steps.existing.outputs.skip != 'true'
+        with:
+          repository: mawi-ch/AutoCert
+          ref: ${{ vars.AUTOCERT_REF || 'main' }}
+          path: autocert
+          token: ${{ secrets.AUTOCERT_REPO_TOKEN || github.token }}
+
+      - uses: actions/setup-go@v5
+        if: steps.existing.outputs.skip != 'true'
+        with:
+          go-version-file: autocert/go.mod
+          cache-dependency-path: autocert/go.sum
+
+      - name: Build autocert-cli
+        if: steps.existing.outputs.skip != 'true'
+        run: cd autocert && go build -o ../autocert-cli ./cmd/autocert-cli
+
+      - name: Test, sign and pack
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          MODULE_SIGNING_KEY: ${{ secrets.MODULE_SIGNING_KEY }}
+        run: |
+          set -e
+          test -n "$MODULE_SIGNING_KEY" || { echo "secret MODULE_SIGNING_KEY missing"; exit 1; }
+          umask 077
+          printf '%s\n' "$MODULE_SIGNING_KEY" > "$RUNNER_TEMP/module.key"
+          mkdir -p dist
+          for d in modules/*/; do
+            ./autocert-cli module-test "$d"
+            ./autocert-cli module-sign "$RUNNER_TEMP/module.key" "$d/module.json"
+            ./autocert-cli module-pack "$d" dist
+          done
+          rm -f "$RUNNER_TEMP/module.key"
+          ./autocert-cli module-catalog dist
+
+      - name: Publish
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/catalog.json --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md

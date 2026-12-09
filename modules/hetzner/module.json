@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.hetzner",
+  "version": "1.0.0",
+  "name": "Hetzner DNS",
+  "publisher": "AutoCert",
+  "vendor": "Hetzner",
+  "category": "ch_dach",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Hetzner DNS API (dns.hetzner.com) an und löscht ihn danach anhand der Record-ID.",
+    "en": "Creates the _acme-challenge TXT through the Hetzner DNS API (dns.hetzner.com) and deletes it afterwards by record ID."
+  },
+  "base_url": "https://dns.hetzner.com",
+  "fields": [
+    {"key": "zone_id", "label": {"de": "Zonen-ID", "en": "Zone ID"}, "required": true},
+    {"key": "zone_name", "label": {"de": "Zone (Domain)", "en": "Zone (domain)"}, "placeholder": "example.de",
+     "hint": {"de": "Damit der Name relativ zur Zone gesetzt wird.", "en": "So the name is set relative to the zone."}},
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/api/v1/records",
+        "headers": {"Auth-API-Token": "{{cred.api_token|raw}}"},
+        "body": "{\"zone_id\": {{cred.zone_id|json}}, \"type\": \"TXT\", \"name\": {{rec.name|json}}, \"value\": \"\\\"{{rec.value|jsonpart}}\\\"\", \"ttl\": 60}",
+        "extract": {"id": "json:record.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/api/v1/records/{{var.id|url}}",
+        "headers": {"Auth-API-Token": "{{cred.api_token|raw}}"},
+        "expect_status": [200, 404]
+      }
+    ]
+  }
+}

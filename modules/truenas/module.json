@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.truenas",
+  "version": "1.0.0",
+  "name": "TrueNAS",
+  "publisher": "AutoCert",
+  "vendor": "iXsystems",
+  "category": "storage",
+  "description": {
+    "de": "Importiert Zertifikat und Schlüssel über die TrueNAS REST API (v2.0) und setzt es optional als Zertifikat der Weboberfläche.",
+    "en": "Imports certificate and key through the TrueNAS REST API (v2.0) and optionally sets it as the web interface certificate."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der TrueNAS", "en": "TrueNAS address"}, "placeholder": "https://truenas.example.com", "required": true},
+    {"key": "set_ui", "label": {"de": "Für die Weboberfläche verwenden", "en": "Use for the web interface"}, "type": "checkbox", "default": true},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "secret": true, "required": true}
+  ],
+  "auth": {"type": "none"},
+  "actions": {
+    "deploy": [
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/api/v2.0/certificate",
+        "headers": {"Authorization": "Bearer {{cred.api_key|raw}}"},
+        "body": "{\"create_type\": \"CERTIFICATE_CREATE_IMPORTED\", \"name\": \"autocert_{{run.timestamp|jsonpart}}\", \"certificate\": {{cert.fullchain|json}}, \"privatekey\": {{cert.key|json}}}"
+      },
+      {
+        "name": "find",
+        "when": "cfg.set_ui",
+        "method": "GET",
+        "path": "/api/v2.0/certificate?name=autocert_{{run.timestamp|form}}",
+        "headers": {"Authorization": "Bearer {{cred.api_key|raw}}"},
+        "extract": {"id": "json:0.id"}
+      },
+      {
+        "name": "set-ui",
+        "when": "cfg.set_ui",
+        "method": "PUT",
+        "path": "/api/v2.0/system/general",
+        "headers": {"Authorization": "Bearer {{cred.api_key|raw}}"},
+        "body": "{\"ui_certificate\": {{var.id|jsonpart}}}"
+      },
+      {
+        "name": "restart-ui",
+        "when": "cfg.set_ui",
+        "method": "POST",
+        "path": "/api/v2.0/system/general/ui_restart",
+        "headers": {"Authorization": "Bearer {{cred.api_key|raw}}"}
+      }
+    ]
+  }
+}

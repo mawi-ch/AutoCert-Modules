@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.infomaniak",
+  "version": "1.0.0",
+  "name": "Infomaniak DNS",
+  "publisher": "AutoCert",
+  "vendor": "Infomaniak",
+  "category": "ch_dach",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Infomaniak API (v2) an und löscht ihn danach anhand der Record-ID. Daten in der Schweiz.",
+    "en": "Creates the _acme-challenge TXT through the Infomaniak API (v2) and deletes it afterwards by record ID. Data in Switzerland."
+  },
+  "base_url": "https://api.infomaniak.com",
+  "fields": [
+    {"key": "zone_name", "label": {"de": "Zone (Domain)", "en": "Zone (domain)"}, "placeholder": "example.ch", "required": true},
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "Token mit dem Bereich domain:read, dns:write.", "en": "Token with the scope domain:read, dns:write."}}
+  ],
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/2/zones/{{cred.zone_name|url}}/records",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "body": "{\"source\": {{rec.name|json}}, \"type\": \"TXT\", \"target\": {{rec.value|json}}, \"ttl\": 60}",
+        "extract": {"id": "json:data.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/2/zones/{{cred.zone_name|url}}/records/{{var.id|url}}",
+        "headers": {"Authorization": "Bearer {{cred.api_token|raw}}"},
+        "expect_status": [200, 204, 404]
+      }
+    ]
+  }
+}

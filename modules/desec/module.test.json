@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "empty list removes the RRset",
+      "action": "cleanup",
+      "values": {"cred": {"zone": "example.com", "token": "t"}, "rec": {"name": "_acme-challenge", "value": "a", "values": ""}},
+      "expect": [{"request": "PATCH /api/v1/domains/example.com/rrsets/", "headers": {"Authorization": "Token t"}, "body": "[{\"subname\": \"_acme-challenge\", \"type\": \"TXT\", \"ttl\": 3600, \"records\": []}]"}]
+    },
+    {
+      "name": "two values",
+      "action": "present",
+      "values": {"cred": {"zone": "example.com", "token": "t"}, "rec": {"name": "_acme-challenge", "value": "b", "values": "a\nb"}},
+      "expect": [{"request": "PATCH /api/v1/domains/example.com/rrsets/", "body_contains": ["\"records\": [\"\\\"a\\\"\",\"\\\"b\\\"\"]"]}]
+    }
+  ]
+}

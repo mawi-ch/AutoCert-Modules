@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {
+      "name": "present",
+      "action": "present",
+      "values": {"cred": {"zone": "example.com", "token": "t"}, "rec": {"name": "_acme-challenge", "value": "v", "values": "v"}},
+      "responses": [{"request": "POST /v2/domains/example.com/records", "status": 201, "body": "{\"domain_record\":{\"id\":3352896}}"}],
+      "expect": [{"request": "POST /v2/domains/example.com/records", "headers": {"Authorization": "Bearer t"}}],
+      "expect_vars": {"id": "3352896"}
+    }
+  ]
+}

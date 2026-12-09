@@ -1,0 +1,10 @@
+AutoCert Modules
+Copyright 2026 Marco Widmer
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The modules are provided "AS IS", without warranties or conditions of any kind.
+Most of them have not been tested against real systems; test every module in
+a non-production environment before you rely on it.
+
+Product and company names are trademarks of their respective owners and are
+used only to describe compatibility.

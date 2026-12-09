@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "present returns a list",
+      "action": "present",
+      "values": {"cred": {"zone_id": "z", "api_key": "p.s"}, "rec": {"fqdn": "_acme-challenge.example.de", "value": "v1", "values": "v1"}},
+      "responses": [{"request": "POST /dns/v1/zones/z/records", "status": 201, "body": "[{\"id\":\"rec-1\",\"name\":\"_acme-challenge.example.de\"}]"}],
+      "expect": [{"request": "POST /dns/v1/zones/z/records", "headers": {"X-API-Key": "p.s"}}],
+      "expect_vars": {"id": "rec-1"}
+    },
+    {
+      "name": "cleanup deletes the record",
+      "action": "cleanup",
+      "values": {"cred": {"zone_id": "z", "api_key": "p.s"}, "var": {"id": "rec-1"}},
+      "expect": [{"request": "DELETE /dns/v1/zones/z/records/rec-1"}]
+    }
+  ]
+}

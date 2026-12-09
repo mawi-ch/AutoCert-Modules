@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "kind": "target",
+  "id": "autocert.synology-dsm",
+  "version": "1.0.0",
+  "name": "Synology DSM",
+  "publisher": "AutoCert",
+  "vendor": "Synology",
+  "category": "storage",
+  "description": {
+    "de": "Meldet sich an der DSM WebAPI an und importiert Zertifikat, Kette und Schlüssel (SYNO.Core.Certificate). Ein Zertifikat mit derselben Beschreibung wird ersetzt, sonst neu angelegt; optional als Standard gesetzt.",
+    "en": "Signs in to the DSM WebAPI and imports certificate, chain and key (SYNO.Core.Certificate). A certificate with the same description is replaced, otherwise a new one is created; optionally set as default."
+  },
+  "needs_private_key": true,
+  "config_fields": [
+    {"key": "base_url", "label": {"de": "Adresse der DiskStation", "en": "DiskStation address"}, "placeholder": "https://nas.example.com:5001", "required": true},
+    {"key": "description", "label": {"de": "Beschreibung des Zertifikats", "en": "Certificate description"}, "placeholder": "AutoCert", "default": "AutoCert",
+     "hint": {"de": "Daran erkennt AutoCert das Zertifikat bei der nächsten Erneuerung wieder.", "en": "AutoCert finds the certificate again by this description at the next renewal."}},
+    {"key": "set_as_default", "label": {"de": "Als Standardzertifikat setzen", "en": "Set as default certificate"}, "type": "checkbox", "default": false},
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
+  ],
+  "fields": [
+    {"key": "username", "label": {"de": "Benutzer (Administrator, ohne 2FA)", "en": "User (administrator, without 2FA)"}, "required": true},
+    {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
+  ],
+  "actions": {
+    "deploy": [
+      {
+        "name": "login",
+        "method": "POST",
+        "path": "/webapi/auth.cgi",
+        "headers": {"Content-Type": "application/x-www-form-urlencoded"},
+        "body": "api=SYNO.API.Auth&version=3&method=login&session=Core&format=sid&account={{cred.username|form}}&passwd={{cred.password|form}}",
+        "expect_text": "\"success\":true",
+        "extract": {"sid": "json:data.sid"}
+      },
+      {
+        "name": "find",
+        "continue_on_error": true,
+        "method": "GET",
+        "path": "/webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid={{var.sid|form}}",
+        "expect_text": "\"success\":true",
+        "extract": {"cert_id": "json:data.certificates[desc={{cfg.description|raw}}].id"}
+      },
+      {
+        "name": "import",
+        "method": "POST",
+        "path": "/webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&id={{var.cert_id|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}",
+        "headers": {"Content-Type": "multipart/form-data; boundary=AutoCertSyno3e8b"},
+        "body": "--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"key\"; filename=\"key.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"cert\"; filename=\"cert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.pem|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"inter_cert\"; filename=\"chain.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.chain|pem}}\r\n--AutoCertSyno3e8b--\r\n",
+        "expect_text": "\"success\":true"
+      },
+      {
+        "name": "logout",
+        "continue_on_error": true,
+        "method": "GET",
+        "path": "/webapi/auth.cgi?api=SYNO.API.Auth&version=3&method=logout&session=Core&_sid={{var.sid|form}}"
+      }
+    ]
+  }
+}

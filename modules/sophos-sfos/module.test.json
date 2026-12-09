@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "name": "name exists: add fails, update succeeds",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "Portal & VPN"}, "cred": {"username": "api", "password": "p<w"}},
+      "responses": [
+        {"request": "POST /webconsole/APIController", "body": "<Response><Certificate transactionid=\"\"><Status code=\"502\">Operation failed. Entity having same name already exists.</Status></Certificate></Response>"}
+      ],
+      "expect": [
+        {"request": "POST /webconsole/APIController", "body_contains": ["<Password>p&lt;w</Password>", "<Set operation=\"add\">", "<Name>Portal &amp; VPN</Name>", "filename=\"autocert.key\""]},
+        {"request": "POST /webconsole/APIController", "body_contains": ["<Set operation=\"update\">"]}
+      ],
+      "expect_error": true
+    },
+    {
+      "name": "new name",
+      "action": "deploy",
+      "values": {"cred": {"username": "api", "password": "pw"}},
+      "responses": [{"request": "POST /webconsole/APIController", "body": "<Response><Certificate><Status code=\"200\">Configuration applied successfully.</Status></Certificate></Response>"}],
+      "expect": [{"request": "POST /webconsole/APIController", "body_contains": ["<Name>web_portal</Name>"]}]
+    }
+  ]
+}
