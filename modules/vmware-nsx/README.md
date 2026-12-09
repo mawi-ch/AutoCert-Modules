@@ -1,6 +1,6 @@
 # VMware NSX Manager
 
-`autocert.vmware-nsx` · version 1.0.0 · target system · category `network` · vendor Broadcom VMware
+`autocert.vmware-nsx` · version 0.1.0 · target system · category `network` · vendor Broadcom VMware
 
 Imports the certificate into NSX trust management and applies it to the cluster VIP and/or a manager node (NSX 3.2 or later).
 

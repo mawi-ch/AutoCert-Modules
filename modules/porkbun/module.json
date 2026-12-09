@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.porkbun",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Porkbun DNS",
   "publisher": "AutoCert",
   "vendor": "Porkbun",

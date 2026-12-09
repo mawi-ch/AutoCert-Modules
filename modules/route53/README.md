@@ -1,6 +1,6 @@
 # Amazon Route 53
 
-`autocert.route53` · version 1.0.0 · DNS-01 provider · category `global` · vendor Amazon Web Services
+`autocert.route53` · version 0.1.0 · DNS-01 provider · category `global` · vendor Amazon Web Services
 
 Sets the _acme-challenge TXT by UPSERT in a Route 53 hosted zone (several values together) and removes it afterwards. Signed with AWS Signature V4.
 

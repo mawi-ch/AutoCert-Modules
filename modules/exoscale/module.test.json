@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "name": "present relative to the zone",
+      "action": "present",
+      "values": {"cred": {"domain_id": "d-1", "zone_name": "example.ch", "api_key": "EXOk", "api_secret": "s"}, "rec": {"fqdn": "_acme-challenge.www.example.ch", "name": "_acme-challenge.www", "value": "v1", "values": "v1"}},
+      "responses": [{"request": "POST /v2/dns-domain/d-1/record", "body": "{\"id\":\"op-1\",\"state\":\"pending\",\"reference\":{\"id\":\"rec-9\"}}"}],
+      "expect": [{"request": "POST /v2/dns-domain/d-1/record", "headers": {"Content-Type": "application/json"}, "body": "{\"name\": \"_acme-challenge.www\", \"type\": \"TXT\", \"content\": \"v1\", \"ttl\": 60}"}],
+      "expect_vars": {"id": "rec-9"}
+    },
+    {
+      "name": "cleanup by record ID",
+      "action": "cleanup",
+      "values": {"cred": {"domain_id": "d-1", "zone_name": "example.ch", "api_key": "EXOk", "api_secret": "s"}, "rec": {"fqdn": "_acme-challenge.www.example.ch", "name": "_acme-challenge.www", "value": "v1", "values": ""}, "var": {"id": "rec-9"}},
+      "responses": [{"request": "DELETE /v2/dns-domain/d-1/record/rec-9", "body": "{}"}],
+      "expect": [{"request": "DELETE /v2/dns-domain/d-1/record/rec-9"}]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.gandi",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Gandi LiveDNS",
   "publisher": "AutoCert",
   "vendor": "Gandi",

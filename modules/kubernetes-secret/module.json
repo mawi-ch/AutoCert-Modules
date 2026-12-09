@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.kubernetes-secret",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Kubernetes TLS secret",
   "publisher": "AutoCert",
   "vendor": "Kubernetes",

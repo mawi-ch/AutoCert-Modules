@@ -1,6 +1,6 @@
 # Cloudflare custom certificate
 
-`autocert.cloudflare-custom-cert` · version 1.0.0 · target system · category `cloud` · vendor Cloudflare
+`autocert.cloudflare-custom-cert` · version 0.1.0 · target system · category `cloud` · vendor Cloudflare
 
 Uploads the certificate as a custom edge certificate (custom SSL) of a Cloudflare zone. With a certificate ID the existing one is replaced, otherwise a new one is created.
 

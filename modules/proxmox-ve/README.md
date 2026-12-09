@@ -1,6 +1,6 @@
 # Proxmox VE
 
-`autocert.proxmox-ve` · version 1.0.0 · target system · category `hypervisor` · vendor Proxmox
+`autocert.proxmox-ve` · version 0.1.0 · target system · category `hypervisor` · vendor Proxmox
 
 Sets the node's custom certificate (pveproxy) through the Proxmox VE API and restarts the web interface.
 

@@ -1,6 +1,6 @@
 # Fortinet FortiMail
 
-`autocert.fortimail` · version 1.0.0 · target system · category `firewall` · vendor Fortinet
+`autocert.fortimail` · version 0.1.0 · target system · category `firewall` · vendor Fortinet
 
 Imports certificate and key through the FortiMail REST API and optionally sets it as the default certificate (SMTP/STARTTLS, webmail, admin).
 

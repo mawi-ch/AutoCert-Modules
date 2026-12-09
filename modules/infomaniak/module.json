@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.infomaniak",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Infomaniak DNS",
   "publisher": "AutoCert",
   "vendor": "Infomaniak",

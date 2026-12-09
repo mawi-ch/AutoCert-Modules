@@ -1,6 +1,6 @@
 # Azure Key Vault
 
-`autocert.azure-keyvault` · version 1.0.0 · target system · category `cloud` · vendor Microsoft
+`autocert.azure-keyvault` · version 0.1.0 · target system · category `cloud` · vendor Microsoft
 
 Imports certificate, chain and key as a new version of a Key Vault certificate. Sign-in uses an app registration (client credentials) at login.microsoftonline.com.
 

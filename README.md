@@ -2,7 +2,7 @@
 
 Official extension modules for [AutoCert](https://github.com/mawi-ch/AutoCert): target systems that receive certificates and DNS providers for ACME DNS-01. They are kept apart from AutoCert, so they can be fixed and extended without a new AutoCert release.
 
-> **Not tested against real systems.** Every module is covered by mock tests (`module.test.json`), but none has been verified against a real device or service yet. Try each module in a test environment first, and please report what works and what does not.
+> **Not tested against real systems.** Every module is covered by mock tests (`module.test.json`), but none has been verified against a real device or service yet. Try each module in a test environment first, and please report what works and what does not. Untested modules keep a version below 1.0.0; a module gets 1.0.0 once it has been verified against a real system.
 
 ## How AutoCert uses them
 
@@ -30,9 +30,9 @@ Official extension modules for [AutoCert](https://github.com/mawi-ch/AutoCert): 
 | Module | Region |
 | :--- | :--- |
 | [Cloudflare](modules/cloudflare) · [Amazon Route 53](modules/route53) · [Azure DNS](modules/azure-dns) · [Gandi](modules/gandi) · [GoDaddy](modules/godaddy) · [Porkbun](modules/porkbun) · [DigitalOcean](modules/digitalocean) · [PowerDNS](modules/powerdns) · [Infoblox](modules/infoblox) | global |
-| [Infomaniak](modules/infomaniak) · [hosttech](modules/hosttech) · [Hetzner](modules/hetzner) · [IONOS](modules/ionos) · [netcup](modules/netcup) · [deSEC](modules/desec) | CH/DACH |
+| [Infomaniak](modules/infomaniak) · [hosttech](modules/hosttech) · [Exoscale](modules/exoscale) · [Hetzner](modules/hetzner) · [IONOS](modules/ionos) · [netcup](modules/netcup) · [deSEC](modules/desec) | CH/DACH |
 
-Built into AutoCert, not modules (they need more than HTTPS calls): SSH (NGINX, Apache, HAProxy), WinRM, the Windows agent (DC, Exchange, NPS, RDS, IIS), the signed webhook, RFC 2136, Exoscale and Windows DNS through the agent.
+Built into AutoCert, not modules (they need more than HTTPS calls): SSH (NGINX, Apache, HAProxy), WinRM, the Windows agent (DC, Exchange, NPS, RDS, IIS), the signed webhook, RFC 2136 and Windows DNS through the agent.
 
 ## What a module is
 

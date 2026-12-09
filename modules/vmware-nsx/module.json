@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.vmware-nsx",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "VMware NSX Manager",
   "publisher": "AutoCert",
   "vendor": "Broadcom VMware",

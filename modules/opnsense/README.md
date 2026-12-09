@@ -1,6 +1,6 @@
 # OPNsense
 
-`autocert.opnsense` · version 1.0.0 · target system · category `firewall` · vendor Deciso
+`autocert.opnsense` · version 0.1.0 · target system · category `firewall` · vendor Deciso
 
 Updates a certificate in the OPNsense trust store (24.7 or later) through the API: if the description exists it is overwritten (bindings stay), otherwise it is imported.
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.ionos",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "IONOS DNS",
   "publisher": "AutoCert",
   "vendor": "IONOS",

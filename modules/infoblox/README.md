@@ -1,6 +1,6 @@
 # Infoblox NIOS (WAPI)
 
-`autocert.infoblox` · version 1.0.0 · DNS-01 provider · category `global` · vendor Infoblox
+`autocert.infoblox` · version 0.1.0 · DNS-01 provider · category `global` · vendor Infoblox
 
 Creates the _acme-challenge TXT through the Infoblox WAPI and deletes it afterwards by object reference.
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.opnsense",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "OPNsense",
   "publisher": "AutoCert",
   "vendor": "Deciso",

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.digitalocean",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "DigitalOcean DNS",
   "publisher": "AutoCert",
   "vendor": "DigitalOcean",

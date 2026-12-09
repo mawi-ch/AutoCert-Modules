@@ -1,6 +1,6 @@
 # TrueNAS
 
-`autocert.truenas` · version 1.0.0 · target system · category `storage` · vendor iXsystems
+`autocert.truenas` · version 0.1.0 · target system · category `storage` · vendor iXsystems
 
 Imports certificate and key through the TrueNAS REST API (v2.0) and optionally sets it as the web interface certificate.
 

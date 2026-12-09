@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.desec",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "deSEC",
   "publisher": "AutoCert",
   "vendor": "deSEC",

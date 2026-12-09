@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.sophos-sfos",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Sophos Firewall (SFOS)",
   "publisher": "AutoCert",
   "vendor": "Sophos",

@@ -1,6 +1,6 @@
 # F5 BIG-IP
 
-`autocert.f5-bigip` · version 1.0.0 · target system · category `loadbalancer` · vendor F5
+`autocert.f5-bigip` · version 0.1.0 · target system · category `loadbalancer` · vendor F5
 
 Uploads certificate and key as files through iControl REST (file-transfer/uploads) and installs them under a fixed name (sys crypto cert/key). The SSL profile keeps referring to that name.
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.fortigate",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Fortinet FortiGate",
   "publisher": "AutoCert",
   "vendor": "Fortinet",

@@ -1,6 +1,6 @@
 # Proxmox Backup Server
 
-`autocert.proxmox-pbs` · version 1.0.0 · target system · category `storage` · vendor Proxmox
+`autocert.proxmox-pbs` · version 0.1.0 · target system · category `storage` · vendor Proxmox
 
 Sets the custom certificate of the Proxmox Backup Server through its API and restarts the web interface.
 

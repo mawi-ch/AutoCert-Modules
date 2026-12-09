@@ -1,6 +1,6 @@
 # Palo Alto Networks (PAN-OS)
 
-`autocert.paloalto-panos` · version 1.0.0 · target system · category `firewall` · vendor Palo Alto Networks
+`autocert.paloalto-panos` · version 0.1.0 · target system · category `firewall` · vendor Palo Alto Networks
 
 Imports certificate and key through the PAN-OS XML API under a fixed name and optionally commits (only the API administrator's changes if given).
 

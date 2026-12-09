@@ -1,6 +1,6 @@
 # VMware vCenter Server
 
-`autocert.vmware-vcenter` · version 1.0.0 · target system · category `hypervisor` · vendor Broadcom VMware
+`autocert.vmware-vcenter` · version 0.1.0 · target system · category `hypervisor` · vendor Broadcom VMware
 
 Replaces the vCenter machine SSL certificate through the vSphere Automation API (certificate-management/vcenter/tls). The vCenter services restart afterwards.
 

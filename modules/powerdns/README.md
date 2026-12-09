@@ -1,6 +1,6 @@
 # PowerDNS (Authoritative API)
 
-`autocert.powerdns` · version 1.0.0 · DNS-01 provider · category `global` · vendor PowerDNS
+`autocert.powerdns` · version 0.1.0 · DNS-01 provider · category `global` · vendor PowerDNS
 
 Sets the _acme-challenge TXT as an RRset through the PowerDNS HTTP API (several values together) and removes it afterwards. The API must be reachable over HTTPS (e.g. behind a reverse proxy).
 

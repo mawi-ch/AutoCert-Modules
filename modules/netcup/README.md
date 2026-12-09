@@ -1,6 +1,6 @@
 # netcup DNS (CCP API)
 
-`autocert.netcup` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor netcup
+`autocert.netcup` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor netcup
 
 Sets the _acme-challenge TXT through the netcup CCP DNS API and deletes it afterwards by record ID. Note: netcup sometimes takes several minutes to publish changes.
 

@@ -1,6 +1,6 @@
 # deSEC
 
-`autocert.desec` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor deSEC
+`autocert.desec` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor deSEC
 
 Sets the _acme-challenge TXT through the deSEC REST API (desec.io). Several values under one name (wildcard + domain) are written together.
 

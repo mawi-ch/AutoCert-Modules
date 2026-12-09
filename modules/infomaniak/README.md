@@ -1,6 +1,6 @@
 # Infomaniak DNS
 
-`autocert.infomaniak` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor Infomaniak
+`autocert.infomaniak` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor Infomaniak
 
 Creates the _acme-challenge TXT through the Infomaniak API (v2) and deletes it afterwards by record ID. Data in Switzerland.
 

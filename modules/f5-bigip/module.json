@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.f5-bigip",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "F5 BIG-IP",
   "publisher": "AutoCert",
   "vendor": "F5",

@@ -1,6 +1,6 @@
 # Azure DNS
 
-`autocert.azure-dns` · version 1.0.0 · DNS-01 provider · category `global` · vendor Microsoft
+`autocert.azure-dns` · version 0.1.0 · DNS-01 provider · category `global` · vendor Microsoft
 
 Sets the _acme-challenge TXT as a record set in Azure DNS (several values together) and removes it afterwards. Sign-in uses an app registration (client credentials) at login.microsoftonline.com.
 

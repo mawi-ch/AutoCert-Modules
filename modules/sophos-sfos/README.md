@@ -1,6 +1,6 @@
 # Sophos Firewall (SFOS)
 
-`autocert.sophos-sfos` · version 1.0.0 · target system · category `firewall` · vendor Sophos
+`autocert.sophos-sfos` · version 0.1.0 · target system · category `firewall` · vendor Sophos
 
 Uploads certificate and key through the SFOS XML API (multipart with files). If the name exists, the existing certificate is updated.
 

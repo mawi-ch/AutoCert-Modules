@@ -1,6 +1,6 @@
 # IONOS DNS
 
-`autocert.ionos` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor IONOS
+`autocert.ionos` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor IONOS
 
 Creates the _acme-challenge TXT through the IONOS hosting DNS API and deletes it again afterwards.
 

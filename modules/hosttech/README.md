@@ -1,6 +1,6 @@
 # hosttech DNS
 
-`autocert.hosttech` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor hosttech
+`autocert.hosttech` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor hosttech
 
 Creates the _acme-challenge TXT through the hosttech DNS API and deletes it afterwards by record ID. Data in Switzerland.
 

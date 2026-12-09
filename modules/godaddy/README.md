@@ -1,6 +1,6 @@
 # GoDaddy DNS
 
-`autocert.godaddy` · version 1.0.0 · DNS-01 provider · category `global` · vendor GoDaddy
+`autocert.godaddy` · version 0.1.0 · DNS-01 provider · category `global` · vendor GoDaddy
 
 Adds the _acme-challenge TXT through the GoDaddy Domains API and removes it afterwards. GoDaddy only enables the API for accounts with many domains.
 

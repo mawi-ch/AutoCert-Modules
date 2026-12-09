@@ -1,6 +1,6 @@
 # HashiCorp Vault (KV v2)
 
-`autocert.hashicorp-vault` · version 1.0.0 · target system · category `devops` · vendor HashiCorp
+`autocert.hashicorp-vault` · version 0.1.0 · target system · category `devops` · vendor HashiCorp
 
 Writes certificate, chain, key and metadata as a new version of a KV v2 secret. Applications and Vault Agent read it from there.
 

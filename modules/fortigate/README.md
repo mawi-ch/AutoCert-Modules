@@ -1,6 +1,6 @@
 # Fortinet FortiGate
 
-`autocert.fortigate` · version 1.0.0 · target system · category `firewall` · vendor Fortinet
+`autocert.fortigate` · version 0.1.0 · target system · category `firewall` · vendor Fortinet
 
 Imports certificate and key through the FortiOS REST API (v2) as a new local certificate and optionally binds it to SSL VPN, the admin GUI and VIPs.
 

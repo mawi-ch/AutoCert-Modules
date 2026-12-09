@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.cloudflare-custom-cert",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Cloudflare custom certificate",
   "publisher": "AutoCert",
   "vendor": "Cloudflare",

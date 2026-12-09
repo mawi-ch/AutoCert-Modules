@@ -1,6 +1,6 @@
 # Hetzner DNS
 
-`autocert.hetzner` · version 1.0.0 · DNS-01 provider · category `ch_dach` · vendor Hetzner
+`autocert.hetzner` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor Hetzner
 
 Creates the _acme-challenge TXT through the Hetzner DNS API (dns.hetzner.com) and deletes it afterwards by record ID.
 

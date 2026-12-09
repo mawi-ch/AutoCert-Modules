@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.kemp-loadmaster",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Progress Kemp LoadMaster",
   "publisher": "AutoCert",
   "vendor": "Progress",

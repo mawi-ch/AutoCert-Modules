@@ -1,6 +1,6 @@
 # Citrix NetScaler (ADC)
 
-`autocert.netscaler` · version 1.0.0 · target system · category `loadbalancer` · vendor Citrix
+`autocert.netscaler` · version 0.1.0 · target system · category `loadbalancer` · vendor Citrix
 
 Uploads certificate and key to /nsconfig/ssl through the NITRO API and updates the existing certkey object (all vServer bindings stay). If it does not exist, it is created. Optionally saves the configuration.
 

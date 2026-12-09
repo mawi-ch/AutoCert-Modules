@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.azure-keyvault",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Azure Key Vault",
   "publisher": "AutoCert",
   "vendor": "Microsoft",

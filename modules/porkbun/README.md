@@ -1,6 +1,6 @@
 # Porkbun DNS
 
-`autocert.porkbun` · version 1.0.0 · DNS-01 provider · category `global` · vendor Porkbun
+`autocert.porkbun` · version 0.1.0 · DNS-01 provider · category `global` · vendor Porkbun
 
 Creates the _acme-challenge TXT through the Porkbun API (v3) and deletes it afterwards by record ID. API access must be enabled per domain.
 

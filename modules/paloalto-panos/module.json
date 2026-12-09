@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.paloalto-panos",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Palo Alto Networks (PAN-OS)",
   "publisher": "AutoCert",
   "vendor": "Palo Alto Networks",

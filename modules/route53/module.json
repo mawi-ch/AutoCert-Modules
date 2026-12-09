@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.route53",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Amazon Route 53",
   "publisher": "AutoCert",
   "vendor": "Amazon Web Services",

@@ -1,6 +1,6 @@
 # Progress Kemp LoadMaster
 
-`autocert.kemp-loadmaster` · version 1.0.0 · target system · category `loadbalancer` · vendor Progress
+`autocert.kemp-loadmaster` · version 0.1.0 · target system · category `loadbalancer` · vendor Progress
 
 Uploads certificate, chain and key as one PEM file through the LoadMaster REST API (addcert) and replaces an existing certificate of the same name.
 

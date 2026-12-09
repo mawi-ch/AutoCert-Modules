@@ -1,6 +1,6 @@
 # Fortinet FortiPAM
 
-`autocert.fortipam` · version 1.0.0 · target system · category `firewall` · vendor Fortinet
+`autocert.fortipam` · version 0.1.0 · target system · category `firewall` · vendor Fortinet
 
 Imports certificate and key through the FortiPAM REST API and optionally binds it to the admin GUI and the PAM gateway.
 

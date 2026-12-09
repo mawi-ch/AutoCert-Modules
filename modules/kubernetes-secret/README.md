@@ -1,6 +1,6 @@
 # Kubernetes TLS secret
 
-`autocert.kubernetes-secret` · version 1.0.0 · target system · category `devops` · vendor Kubernetes
+`autocert.kubernetes-secret` · version 0.1.0 · target system · category `devops` · vendor Kubernetes
 
 Writes certificate and key as a secret of type kubernetes.io/tls through the Kubernetes API (replace, otherwise create). Ingress controllers pick it up without a restart.
 

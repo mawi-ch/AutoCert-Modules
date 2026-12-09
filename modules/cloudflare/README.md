@@ -1,6 +1,6 @@
 # Cloudflare DNS
 
-`autocert.cloudflare` · version 1.0.0 · DNS-01 provider · category `global` · vendor Cloudflare
+`autocert.cloudflare` · version 0.1.0 · DNS-01 provider · category `global` · vendor Cloudflare
 
 Creates the _acme-challenge TXT through the Cloudflare API (v4) and deletes it afterwards by record ID.
 

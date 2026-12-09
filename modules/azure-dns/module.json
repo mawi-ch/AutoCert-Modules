@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.azure-dns",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Azure DNS",
   "publisher": "AutoCert",
   "vendor": "Microsoft",

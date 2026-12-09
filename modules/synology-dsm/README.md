@@ -1,6 +1,6 @@
 # Synology DSM
 
-`autocert.synology-dsm` · version 1.0.0 · target system · category `storage` · vendor Synology
+`autocert.synology-dsm` · version 0.1.0 · target system · category `storage` · vendor Synology
 
 Signs in to the DSM WebAPI and imports certificate, chain and key (SYNO.Core.Certificate). A certificate with the same description is replaced, otherwise a new one is created; optionally set as default.
 

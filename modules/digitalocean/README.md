@@ -1,6 +1,6 @@
 # DigitalOcean DNS
 
-`autocert.digitalocean` · version 1.0.0 · DNS-01 provider · category `global` · vendor DigitalOcean
+`autocert.digitalocean` · version 0.1.0 · DNS-01 provider · category `global` · vendor DigitalOcean
 
 Sets the _acme-challenge TXT through the DigitalOcean API (Domains) and deletes it afterwards by record ID.
 

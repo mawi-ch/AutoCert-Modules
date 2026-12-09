@@ -1,6 +1,6 @@
 # AWS Certificate Manager (ACM)
 
-`autocert.aws-acm` · version 1.0.0 · target system · category `cloud` · vendor Amazon Web Services
+`autocert.aws-acm` · version 0.1.0 · target system · category `cloud` · vendor Amazon Web Services
 
 Imports the certificate into ACM (e.g. for load balancers and CloudFront). With an ARN the existing certificate is reimported so all its uses keep it.
 

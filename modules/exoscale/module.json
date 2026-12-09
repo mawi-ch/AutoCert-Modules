@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "kind": "dns",
+  "id": "autocert.exoscale",
+  "version": "0.1.0",
+  "name": "Exoscale DNS",
+  "publisher": "AutoCert",
+  "vendor": "Exoscale",
+  "category": "ch_dach",
+  "description": {
+    "de": "Legt den _acme-challenge-TXT über die Exoscale API v2 (Rechenzentrum Zürich) an und löscht ihn danach anhand der Record-ID. Signiert mit EXO2-HMAC-SHA256.",
+    "en": "Creates the _acme-challenge TXT through the Exoscale API v2 (Zurich data center) and deletes it afterwards by record ID. Signed with EXO2-HMAC-SHA256."
+  },
+  "base_url": "https://api-ch-dk-2.exoscale.com",
+  "fields": [
+    {"key": "domain_id", "label": {"de": "DNS-Domain-ID (UUID)", "en": "DNS domain ID (UUID)"}, "placeholder": "f47ac10b-58cc-4372-a567-0e02b2c3d479", "required": true,
+     "hint": {"de": "Im Exoscale-Portal unter DNS bei der Domain.", "en": "In the Exoscale portal under DNS for the domain."}},
+    {"key": "zone_name", "label": {"de": "Zone (Domain)", "en": "Zone (domain)"}, "placeholder": "example.ch", "required": true,
+     "hint": {"de": "Damit der Name relativ zur Zone gesetzt wird.", "en": "So the name is set relative to the zone."}},
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "placeholder": "EXO...", "required": true},
+    {"key": "api_secret", "label": {"de": "API-Secret", "en": "API secret"}, "secret": true, "required": true,
+     "hint": {"de": "IAM-Key mit einer Rolle, die nur den Dienst dns erlaubt.", "en": "IAM key with a role that allows only the dns service."}}
+  ],
+  "auth": {"type": "exoscale_v2", "access_key": "{{cred.api_key|raw}}", "secret_key": "{{cred.api_secret|raw}}"},
+  "actions": {
+    "present": [
+      {
+        "name": "create-txt",
+        "method": "POST",
+        "path": "/v2/dns-domain/{{cred.domain_id|url}}/record",
+        "headers": {"Content-Type": "application/json"},
+        "body": "{\"name\": {{rec.name|json}}, \"type\": \"TXT\", \"content\": {{rec.value|json}}, \"ttl\": 60}",
+        "extract": {"id": "json:reference.id"}
+      }
+    ],
+    "cleanup": [
+      {
+        "name": "delete-txt",
+        "method": "DELETE",
+        "path": "/v2/dns-domain/{{cred.domain_id|url}}/record/{{var.id|url}}",
+        "expect_status": [200, 404]
+      }
+    ]
+  }
+}

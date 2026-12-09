@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.infoblox",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Infoblox NIOS (WAPI)",
   "publisher": "AutoCert",
   "vendor": "Infoblox",

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.cisco-fmc",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "Cisco Secure Firewall Management Center (FMC)",
   "publisher": "AutoCert",
   "vendor": "Cisco",

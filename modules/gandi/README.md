@@ -1,6 +1,6 @@
 # Gandi LiveDNS
 
-`autocert.gandi` · version 1.0.0 · DNS-01 provider · category `global` · vendor Gandi
+`autocert.gandi` · version 0.1.0 · DNS-01 provider · category `global` · vendor Gandi
 
 Sets the _acme-challenge TXT as an RRset through Gandi LiveDNS (several values together) and removes it afterwards.
 
