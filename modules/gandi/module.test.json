@@ -5,6 +5,19 @@
       "action": "present",
       "values": {"cred": {"zone": "example.com", "token": "pat"}, "rec": {"name": "_acme-challenge", "value": "b", "values": "a\nb"}},
       "expect": [{"request": "PUT /v5/livedns/domains/example.com/records/_acme-challenge/TXT", "headers": {"Authorization": "Bearer pat"}, "body": "{\"rrset_ttl\": 300, \"rrset_values\": [\"a\",\"b\"]}"}]
+    },
+    {
+      "name": "cleanup keeps remaining value",
+      "action": "cleanup",
+      "values": {"cred": {"zone": "example.com", "token": "pat"}, "rec": {"name": "_acme-challenge", "value": "b", "values": "a"}},
+      "expect": [{"request": "PUT /v5/livedns/domains/example.com/records/_acme-challenge/TXT", "headers": {"Authorization": "Bearer pat"}, "body": "{\"rrset_ttl\": 300, \"rrset_values\": [\"a\"]}"}]
+    },
+    {
+      "name": "cleanup removes last value",
+      "action": "cleanup",
+      "values": {"cred": {"zone": "example.com", "token": "pat"}, "rec": {"name": "_acme-challenge", "value": "a", "values": ""}},
+      "responses": [{"request": "DELETE /v5/livedns/domains/example.com/records/_acme-challenge/TXT", "status": 204}],
+      "expect": [{"request": "DELETE /v5/livedns/domains/example.com/records/_acme-challenge/TXT", "headers": {"Authorization": "Bearer pat"}}]
     }
   ]
 }

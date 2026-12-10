@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.fortipam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Fortinet FortiPAM",
   "publisher": "AutoCert",
   "vendor": "Fortinet",
@@ -16,10 +16,11 @@
     {"key": "base_url", "label": {"de": "Adresse der FortiPAM", "en": "FortiPAM address"}, "placeholder": "https://pam.example.com", "required": true},
     {"key": "bind_admin_gui", "label": {"de": "An Admin-Oberfläche binden", "en": "Bind to the admin GUI"}, "type": "checkbox", "default": false},
     {"key": "bind_pam_gateway", "label": {"de": "An PAM-Gateway binden", "en": "Bind to the PAM gateway"}, "type": "checkbox", "default": false},
-    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false}
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "REST-API-Administrator mit Schreibrecht auf VPN-Zertifikate, System/Global und ZTNA-Portal.", "en": "REST API administrator with write access to VPN certificates, system global, and ZTNA portal."}}
   ],
   "actions": {
     "deploy": [

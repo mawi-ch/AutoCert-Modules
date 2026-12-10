@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.aws-acm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "AWS Certificate Manager (ACM)",
   "publisher": "AutoCert",
   "vendor": "Amazon Web Services",
@@ -22,9 +22,11 @@
   "fields": [
     {"key": "access_key_id", "label": {"de": "Access Key ID", "en": "Access key ID"}, "required": true},
     {"key": "secret_access_key", "label": {"de": "Secret Access Key", "en": "Secret access key"}, "secret": true, "required": true,
-     "hint": {"de": "IAM-Benutzer mit acm:ImportCertificate.", "en": "IAM user with acm:ImportCertificate."}}
+     "hint": {"de": "IAM-Benutzer mit acm:ImportCertificate.", "en": "IAM user with acm:ImportCertificate."}},
+    {"key": "session_token", "label": {"de": "Session-Token (optional, STS)", "en": "Session token (optional, STS)"}, "secret": true,
+     "hint": {"de": "Nur für temporäre AWS-STS-Zugangsdaten erforderlich.", "en": "Only required for temporary AWS STS credentials."}}
   ],
-  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "region": "{{cfg.region|raw}}", "service": "acm"},
+  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "session_token": "{{cred.session_token|raw}}", "region": "{{cfg.region|raw}}", "service": "acm"},
   "actions": {
     "deploy": [
       {

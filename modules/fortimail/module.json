@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.fortimail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Fortinet FortiMail",
   "publisher": "AutoCert",
   "vendor": "Fortinet",
@@ -15,10 +15,11 @@
   "config_fields": [
     {"key": "base_url", "label": {"de": "Adresse der FortiMail", "en": "FortiMail address"}, "placeholder": "https://mail-gw.example.com", "required": true},
     {"key": "set_default_smtp", "label": {"de": "Als Standardzertifikat setzen", "en": "Set as default certificate"}, "type": "checkbox", "default": false},
-    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false}
+    {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "REST-API-Administrator mit Schreibrecht auf Systemzertifikate.", "en": "REST API administrator with write permission on system certificates."}}
   ],
   "actions": {
     "deploy": [

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.hetzner",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Hetzner DNS",
   "publisher": "AutoCert",
   "vendor": "Hetzner",
@@ -15,8 +15,9 @@
   "fields": [
     {"key": "zone_id", "label": {"de": "Zonen-ID", "en": "Zone ID"}, "required": true},
     {"key": "zone_name", "label": {"de": "Zone (Domain)", "en": "Zone (domain)"}, "placeholder": "example.de",
-     "hint": {"de": "Damit der Name relativ zur Zone gesetzt wird.", "en": "So the name is set relative to the zone."}},
-    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true}
+     "hint": {"de": "Unbedingt angeben, damit der Name relativ zur Zone gesetzt wird (sonst hängt Hetzner die Domain doppelt an).", "en": "Set this so the record name is relative to the zone (otherwise Hetzner appends the domain twice)."}},
+    {"key": "api_token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
+     "hint": {"de": "DNS-API-Token aus dns.hetzner.com (Auth-API-Token).", "en": "DNS API token from dns.hetzner.com (Auth-API-Token)."}}
   ],
   "actions": {
     "present": [

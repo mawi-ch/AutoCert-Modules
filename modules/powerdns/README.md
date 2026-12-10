@@ -1,6 +1,6 @@
 # PowerDNS (Authoritative API)
 
-`autocert.powerdns` · version 0.1.0 · DNS-01 provider · category `global` · vendor PowerDNS
+`autocert.powerdns` · version 0.2.0 · DNS-01 provider · category `global` · vendor PowerDNS
 
 Sets the _acme-challenge TXT as an RRset through the PowerDNS HTTP API (several values together) and removes it afterwards. The API must be reachable over HTTPS (e.g. behind a reverse proxy).
 
@@ -15,7 +15,7 @@ Calls go to the address entered in the field `base_url`.
 | `base_url` | API address (HTTPS) | required |
 | `zone` | Zone (without trailing dot) | required |
 | `server_id` | Server ID | default `localhost` |
-| `api_key` | API key | required, secret |
+| `api_key` | API key – Static PowerDNS API key (pdns.conf: api-key). | required, secret |
 | `insecure_skip_tls` | Do not verify the TLS certificate – Only while the API has a self-signed certificate. | checkbox, default `false` |
 
 ## Calls

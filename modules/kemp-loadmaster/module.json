@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.kemp-loadmaster",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Progress Kemp LoadMaster",
   "publisher": "AutoCert",
   "vendor": "Progress",
@@ -19,7 +19,8 @@
     {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "username", "label": {"de": "Benutzer", "en": "User"}, "required": true},
+    {"key": "username", "label": {"de": "Benutzer", "en": "User"}, "required": true,
+     "hint": {"de": "Benutzer mit Berechtigung für Zertifikatsverwaltung.", "en": "User with certificate management permission."}},
     {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
   ],
   "auth": {"type": "basic", "username": "{{cred.username|raw}}", "password": "{{cred.password|raw}}"},

@@ -20,6 +20,18 @@
                  "rec": {"name": "_acme-challenge", "value": "v1", "values": ""}},
       "responses": [{"request": "POST /t/oauth2/v2.0/token", "body": "{\"access_token\":\"AT\"}"}],
       "expect": [{"request": "POST /t/oauth2/v2.0/token"}, {"request": "DELETE /subscriptions/s/resourceGroups/rg/providers/Microsoft.Network/dnsZones/example.com/TXT/_acme-challenge?api-version=2018-05-01"}]
+    },
+    {
+      "name": "partial cleanup keeps remaining values",
+      "action": "cleanup",
+      "values": {"cred": {"subscription_id": "s", "resource_group": "rg", "zone_name": "example.com", "tenant_id": "t", "client_id": "c", "client_secret": "x"},
+                 "rec": {"name": "_acme-challenge", "value": "v2", "values": "v1"}},
+      "responses": [{"request": "POST /t/oauth2/v2.0/token", "body": "{\"access_token\":\"AT\"}"}],
+      "expect": [
+        {"request": "POST /t/oauth2/v2.0/token"},
+        {"request": "PUT /subscriptions/s/resourceGroups/rg/providers/Microsoft.Network/dnsZones/example.com/TXT/_acme-challenge?api-version=2018-05-01",
+         "body": "{\"properties\": {\"TTL\": 60, \"TXTRecords\": [{\"value\": [\"v1\"]}]} }"}
+      ]
     }
   ]
 }

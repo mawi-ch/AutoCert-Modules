@@ -10,6 +10,16 @@
         {"request": "PUT /api/vcenter/certificate-management/vcenter/tls", "headers": {"vmware-api-session-id": "b00a7c6e2f", "Authorization": ""}, "body_contains": ["\"root_cert\": \"-----BEGIN CERTIFICATE-----\\nTEST-ISSUER"]},
         {"request": "DELETE /api/session", "headers": {"vmware-api-session-id": "b00a7c6e2f"}}
       ]
+    },
+    {
+      "name": "session failure aborts before replace-tls",
+      "action": "deploy",
+      "values": {"cred": {"username": "administrator@vsphere.local", "password": "wrong"}},
+      "responses": [{"request": "POST /api/session", "status": 401, "body": "{\"messages\":[]}"}],
+      "expect": [
+        {"request": "POST /api/session"}
+      ],
+      "expect_error": true
     }
   ]
 }

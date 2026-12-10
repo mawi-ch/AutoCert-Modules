@@ -1,6 +1,6 @@
 # IONOS DNS
 
-`autocert.ionos` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor IONOS
+`autocert.ionos` · version 0.2.0 · DNS-01 provider · category `ch_dach` · vendor IONOS
 
 Creates the _acme-challenge TXT through the IONOS hosting DNS API and deletes it again afterwards.
 
@@ -13,7 +13,7 @@ Calls go to `https://api.hosting.ionos.com`.
 | Field | Description | Notes |
 | :--- | :--- | :--- |
 | `zone_id` | Zone ID – From GET /dns/v1/zones. | required |
-| `api_key` | API key (prefix.secret) | required, secret |
+| `api_key` | API key (prefix.secret) – Generate the key in the IONOS Developer Portal; passed in prefix.secret format. | required, secret |
 
 ## Calls
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.azure-dns",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Azure DNS",
   "publisher": "AutoCert",
   "vendor": "Microsoft",
@@ -15,7 +15,8 @@
   "fields": [
     {"key": "subscription_id", "label": {"de": "Abonnement-ID", "en": "Subscription ID"}, "required": true},
     {"key": "resource_group", "label": {"de": "Ressourcengruppe", "en": "Resource group"}, "required": true},
-    {"key": "zone_name", "label": {"de": "DNS-Zone", "en": "DNS zone"}, "placeholder": "example.com", "required": true},
+    {"key": "zone_name", "label": {"de": "DNS-Zone", "en": "DNS zone"}, "placeholder": "example.com", "required": true,
+     "hint": {"de": "Vollständiger Zonenname in der Ressourcengruppe, damit relative TXT-Namen korrekt gesetzt werden.", "en": "Full DNS zone name in the resource group so relative TXT names are set accurately."}},
     {"key": "tenant_id", "label": {"de": "Tenant-ID", "en": "Tenant ID"}, "required": true},
     {"key": "client_id", "label": {"de": "Client-ID der App-Registrierung", "en": "Client ID of the app registration"}, "required": true},
     {"key": "client_secret", "label": {"de": "Client-Secret", "en": "Client secret"}, "secret": true, "required": true,

@@ -40,13 +40,37 @@ jobs:
             test -f "$d/README.md" || { echo "$d: README.md missing"; exit 1; }
           done
 
-      - name: Module IDs are unique and match their folder
+      - name: Module IDs, DE/EN parity, and README versions match
         run: |
           set -e
-          for d in modules/*/; do
-            id=$(grep -m1 '"id"' "$d/module.json" | sed 's/.*"id": *"\([^"]*\)".*/\1/')
-            test "$id" = "autocert.$(basename "$d")" || { echo "$d: id $id does not match the folder"; exit 1; }
-          done
+          python3 - <<'EOF'
+          import glob, json, pathlib, sys
+          errs = []
+          for p in sorted(glob.glob("modules/*/module.json")):
+              d = pathlib.Path(p).parent
+              m = json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+              want_id = f"autocert.{d.name}"
+              if m.get("id") != want_id:
+                  errs.append(f"{p}: id {m.get('id')!r} != {want_id!r}")
+              desc = m.get("description") or {}
+              if not desc.get("de") or not desc.get("en"):
+                  errs.append(f"{p}: description must have both de and en")
+              for grp in ("config_fields", "fields"):
+                  for f in m.get(grp) or []:
+                      lbl = f.get("label") or {}
+                      if not lbl.get("de") or not lbl.get("en"):
+                          errs.append(f"{p}: field {f.get('key')} missing de/en label")
+                      if "hint" in f:
+                          h = f.get("hint") or {}
+                          if not h.get("de") or not h.get("en"):
+                              errs.append(f"{p}: field {f.get('key')} hint missing de/en")
+              readme = (d / "README.md").read_text(encoding="utf-8")
+              if f"version {m.get('version')}" not in readme:
+                  errs.append(f"{d}/README.md missing 'version {m.get('version')}'")
+          if errs:
+              print("\n".join(errs), file=sys.stderr)
+              sys.exit(1)
+          EOF
 
       - name: Pack and build the catalog (unsigned)
         run: |

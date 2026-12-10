@@ -1,6 +1,6 @@
 # Synology DSM
 
-`autocert.synology-dsm` · version 0.1.0 · target system · category `storage` · vendor Synology
+`autocert.synology-dsm` · version 0.2.0 · target system · category `storage` · vendor Synology
 
 Signs in to the DSM WebAPI and imports certificate, chain and key (SYNO.Core.Certificate). A certificate with the same description is replaced, otherwise a new one is created; optionally set as default.
 
@@ -28,8 +28,9 @@ Calls go to the address entered in the field `base_url`. The module receives the
 
 **deploy**
 
-1. `login` – `POST /webapi/auth.cgi`
+1. `login` – `POST /webapi/auth.cgi` (auth v7 with `enable_syno_token=yes`)
 2. `find` – `GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid={{var.sid|form}}` (may fail)
-3. `import` – `POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&id={{var.cert_id|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}`
-4. `logout` – `GET /webapi/auth.cgi?api=SYNO.API.Auth&version=3&method=logout&session=Core&_sid={{var.sid|form}}` (may fail)
+3. `replace` – `POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&id={{var.cert_id|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}` (only if `ok:find`)
+4. `create` – `POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}` (only if `failed:find`)
+5. `logout` – `GET /webapi/auth.cgi?api=SYNO.API.Auth&version=7&method=logout&session=Core&_sid={{var.sid|form}}` (may fail)
 

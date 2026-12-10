@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.netscaler",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Citrix NetScaler (ADC)",
   "publisher": "AutoCert",
   "vendor": "Citrix",
@@ -20,7 +20,8 @@
     {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "username", "label": {"de": "NITRO-Benutzer", "en": "NITRO user"}, "required": true},
+    {"key": "username", "label": {"de": "NITRO-Benutzer", "en": "NITRO user"}, "required": true,
+     "hint": {"de": "Benutzer mit Schreibrecht auf /nsconfig/ssl und SSL-certkey-Objekte (und save ns config falls aktiviert).", "en": "User with write permission on /nsconfig/ssl and SSL certkey objects (and save ns config if enabled)."}},
     {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
   ],
   "actions": {
@@ -45,7 +46,7 @@
         "method": "POST",
         "path": "/nitro/v1/config/sslcertkey?action=update",
         "headers": {"X-NITRO-USER": "{{cred.username|raw}}", "X-NITRO-PASS": "{{cred.password|raw}}", "Content-Type": "application/vnd.com.citrix.netscaler.sslcertkey+json"},
-        "body": "{\"sslcertkey\": {\"certkey\": {{cfg.certkey_name|json}}, \"cert\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.crt\", \"key\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.key\", \"nodomaincheck\": true} }"
+        "body": "{\"sslcertkey\": {\"certkey\": {{cfg.certkey_name|json}}, \"cert\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.crt\", \"key\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.key\", \"bundle\": \"YES\", \"nodomaincheck\": true} }"
       },
       {
         "name": "create-certkey",
@@ -53,7 +54,7 @@
         "method": "POST",
         "path": "/nitro/v1/config/sslcertkey",
         "headers": {"X-NITRO-USER": "{{cred.username|raw}}", "X-NITRO-PASS": "{{cred.password|raw}}", "Content-Type": "application/vnd.com.citrix.netscaler.sslcertkey+json"},
-        "body": "{\"sslcertkey\": {\"certkey\": {{cfg.certkey_name|json}}, \"cert\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.crt\", \"key\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.key\"} }"
+        "body": "{\"sslcertkey\": {\"certkey\": {{cfg.certkey_name|json}}, \"cert\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.crt\", \"key\": \"/nsconfig/ssl/{{cfg.certkey_name|jsonpart}}_{{run.timestamp_compact|jsonpart}}.key\", \"bundle\": \"YES\"} }"
       },
       {
         "name": "save-config",

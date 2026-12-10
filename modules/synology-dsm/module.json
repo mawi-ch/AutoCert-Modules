@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.synology-dsm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Synology DSM",
   "publisher": "AutoCert",
   "vendor": "Synology",
@@ -30,23 +30,34 @@
         "method": "POST",
         "path": "/webapi/auth.cgi",
         "headers": {"Content-Type": "application/x-www-form-urlencoded"},
-        "body": "api=SYNO.API.Auth&version=3&method=login&session=Core&format=sid&account={{cred.username|form}}&passwd={{cred.password|form}}",
+        "body": "api=SYNO.API.Auth&version=7&method=login&session=Core&format=sid&enable_syno_token=yes&account={{cred.username|form}}&passwd={{cred.password|form}}",
         "expect_text": "\"success\":true",
-        "extract": {"sid": "json:data.sid"}
+        "extract": {"sid": "json:data.sid", "synotoken": "json:data.synotoken"}
       },
       {
         "name": "find",
         "continue_on_error": true,
         "method": "GET",
         "path": "/webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid={{var.sid|form}}",
+        "headers": {"X-SYNO-TOKEN": "{{var.synotoken|raw}}"},
         "expect_text": "\"success\":true",
         "extract": {"cert_id": "json:data.certificates[desc={{cfg.description|raw}}].id"}
       },
       {
-        "name": "import",
+        "name": "replace",
+        "when": "ok:find",
         "method": "POST",
         "path": "/webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&id={{var.cert_id|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}",
-        "headers": {"Content-Type": "multipart/form-data; boundary=AutoCertSyno3e8b"},
+        "headers": {"X-SYNO-TOKEN": "{{var.synotoken|raw}}", "Content-Type": "multipart/form-data; boundary=AutoCertSyno3e8b"},
+        "body": "--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"key\"; filename=\"key.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"cert\"; filename=\"cert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.pem|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"inter_cert\"; filename=\"chain.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.chain|pem}}\r\n--AutoCertSyno3e8b--\r\n",
+        "expect_text": "\"success\":true"
+      },
+      {
+        "name": "create",
+        "when": "failed:find",
+        "method": "POST",
+        "path": "/webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid={{var.sid|form}}&desc={{cfg.description|form}}&as_default={{cfg.set_as_default|form}}",
+        "headers": {"X-SYNO-TOKEN": "{{var.synotoken|raw}}", "Content-Type": "multipart/form-data; boundary=AutoCertSyno3e8b"},
         "body": "--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"key\"; filename=\"key.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.key|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"cert\"; filename=\"cert.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.pem|pem}}\r\n--AutoCertSyno3e8b\r\nContent-Disposition: form-data; name=\"inter_cert\"; filename=\"chain.pem\"\r\nContent-Type: application/octet-stream\r\n\r\n{{cert.chain|pem}}\r\n--AutoCertSyno3e8b--\r\n",
         "expect_text": "\"success\":true"
       },
@@ -54,7 +65,8 @@
         "name": "logout",
         "continue_on_error": true,
         "method": "GET",
-        "path": "/webapi/auth.cgi?api=SYNO.API.Auth&version=3&method=logout&session=Core&_sid={{var.sid|form}}"
+        "path": "/webapi/auth.cgi?api=SYNO.API.Auth&version=7&method=logout&session=Core&_sid={{var.sid|form}}",
+        "headers": {"X-SYNO-TOKEN": "{{var.synotoken|raw}}"}
       }
     ]
   }

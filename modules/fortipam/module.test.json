@@ -8,6 +8,15 @@
         {"request": "POST /api/v2/monitor/vpn-certificate/local/import", "body_contains": ["\"certname\": \"autocert_pam_20260102_030405\"", "\"scope\": \"global\""]},
         {"request": "PUT /api/v2/cmdb/ztna/web-portal", "body": "{\"server-cert\": \"autocert_pam_20260102_030405\"}"}
       ]
+    },
+    {
+      "name": "import and bind admin GUI only",
+      "action": "deploy",
+      "values": {"cfg": {"bind_admin_gui": "true", "bind_pam_gateway": "false"}, "cred": {"api_token": "tok"}},
+      "expect": [
+        {"request": "POST /api/v2/monitor/vpn-certificate/local/import", "headers": {"Authorization": "Bearer tok"}},
+        {"request": "PUT /api/v2/cmdb/system/global", "body": "{\"admin-server-cert\": \"autocert_pam_20260102_030405\"}"}
+      ]
     }
   ]
 }

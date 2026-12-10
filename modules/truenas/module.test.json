@@ -11,6 +11,14 @@
         {"request": "PUT /api/v2.0/system/general", "body": "{\"ui_certificate\": 7}"},
         {"request": "POST /api/v2.0/system/general/ui_restart"}
       ]
+    },
+    {
+      "name": "import only without setting UI certificate",
+      "action": "deploy",
+      "values": {"cfg": {"set_ui": "false"}, "cred": {"api_key": "1-abc"}},
+      "expect": [
+        {"request": "POST /api/v2.0/certificate", "headers": {"Authorization": "Bearer 1-abc"}}
+      ]
     }
   ]
 }

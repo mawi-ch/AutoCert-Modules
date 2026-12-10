@@ -6,7 +6,7 @@ Imports certificate, chain and key as a new version of a Key Vault certificate. 
 
 > **Status: not tested against a real system.** Written from the vendor's API documentation; the requests are covered by mock tests (`module.test.json`) only. Please report what works and what does not.
 
-Calls go to the address entered in the field `base_url`; the access token comes from `login.microsoftonline.com` (OAuth2 client credentials). The module receives the private key.
+Calls go to the address entered in the field `base_url`; the access token comes from `login.microsoftonline.com` (OAuth2 client credentials). The module receives the private key (PKCS#8 PEM, UNIX `\n` line endings, as issued by AutoCert).
 
 ## Configuration
 

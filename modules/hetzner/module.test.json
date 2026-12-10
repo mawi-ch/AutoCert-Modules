@@ -7,6 +7,12 @@
       "responses": [{"request": "POST /api/v1/records", "body": "{\"record\":{\"id\":\"rid\"}}"}],
       "expect": [{"request": "POST /api/v1/records", "headers": {"Auth-API-Token": "h"}, "body": "{\"zone_id\": \"Z9\", \"type\": \"TXT\", \"name\": \"_acme-challenge\", \"value\": \"\\\"v1\\\"\", \"ttl\": 60}"}],
       "expect_vars": {"id": "rid"}
+    },
+    {
+      "name": "cleanup deletes by record ID",
+      "action": "cleanup",
+      "values": {"cred": {"zone_id": "Z9", "zone_name": "example.de", "api_token": "h"}, "var": {"id": "rid"}},
+      "expect": [{"request": "DELETE /api/v1/records/rid", "headers": {"Auth-API-Token": "h"}}]
     }
   ]
 }

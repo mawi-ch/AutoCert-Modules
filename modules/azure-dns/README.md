@@ -1,6 +1,6 @@
 # Azure DNS
 
-`autocert.azure-dns` · version 0.1.0 · DNS-01 provider · category `global` · vendor Microsoft
+`autocert.azure-dns` · version 0.2.0 · DNS-01 provider · category `global` · vendor Microsoft
 
 Sets the _acme-challenge TXT as a record set in Azure DNS (several values together) and removes it afterwards. Sign-in uses an app registration (client credentials) at login.microsoftonline.com.
 
@@ -14,7 +14,7 @@ Calls go to `https://management.azure.com`; the access token comes from `login.m
 | :--- | :--- | :--- |
 | `subscription_id` | Subscription ID | required |
 | `resource_group` | Resource group | required |
-| `zone_name` | DNS zone | required |
+| `zone_name` | DNS zone – Full DNS zone name in the resource group so relative TXT names are set accurately. | required |
 | `tenant_id` | Tenant ID | required |
 | `client_id` | Client ID of the app registration | required |
 | `client_secret` | Client secret – The app needs the role "DNS Zone Contributor" on the zone. | required, secret |

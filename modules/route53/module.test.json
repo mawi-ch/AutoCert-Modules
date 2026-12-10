@@ -12,6 +12,12 @@
       "action": "cleanup",
       "values": {"cred": {"zone_id": "Z1", "access_key_id": "AKID", "secret_access_key": "s"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "a", "values": ""}},
       "expect": [{"request": "POST /2013-04-01/hostedzone/Z1/rrset/", "body_contains": ["<Action>DELETE</Action>", "<Value>&quot;a&quot;</Value>"]}]
+    },
+    {
+      "name": "cleanup keeps remaining values via UPSERT with STS token",
+      "action": "cleanup",
+      "values": {"cred": {"zone_id": "Z1", "access_key_id": "AKID", "secret_access_key": "s", "session_token": "sts-1"}, "rec": {"fqdn": "_acme-challenge.example.com", "value": "b", "values": "a"}},
+      "expect": [{"request": "POST /2013-04-01/hostedzone/Z1/rrset/", "headers": {"X-Amz-Security-Token": "sts-1"}, "body_contains": ["<Action>UPSERT</Action>", "<Value>&quot;a&quot;</Value>"]}]
     }
   ]
 }

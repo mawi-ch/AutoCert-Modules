@@ -1,6 +1,6 @@
 # Palo Alto Networks (PAN-OS)
 
-`autocert.paloalto-panos` · version 0.1.0 · target system · category `firewall` · vendor Palo Alto Networks
+`autocert.paloalto-panos` · version 0.2.0 · target system · category `firewall` · vendor Palo Alto Networks
 
 Imports certificate and key through the PAN-OS XML API under a fixed name and optionally commits (only the API administrator's changes if given).
 
@@ -29,7 +29,7 @@ Calls go to the address entered in the field `base_url`. The module receives the
 **deploy**
 
 1. `import-cert` – `POST /api/?type=import&category=certificate&format=pem&certificate-name={{cfg.cert_name ?? cert.slug|form}}`
-2. `import-key` – `POST /api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name={{cfg.cert_name ?? cert.slug|form}}`
+2. `import-key` – `POST /api/?type=import&category=private-key&format=pem&certificate-name={{cfg.cert_name ?? cert.slug|form}}`
 3. `commit-partial` – `POST /api/` (only if `cfg.commit && cred.admin_user`)
 4. `commit` – `POST /api/` (only if `cfg.commit && !cred.admin_user`)
 

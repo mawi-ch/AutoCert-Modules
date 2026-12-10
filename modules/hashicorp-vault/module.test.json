@@ -1,10 +1,16 @@
 {
   "cases": [
     {
-      "name": "write a new version",
+      "name": "write a new version without enterprise namespace header",
       "action": "deploy",
       "values": {"cfg": {"path": "certs/portal web"}, "cred": {"token": "hvs.x"}},
-      "expect": [{"request": "POST /v1/secret/data/certs/portal%20web", "headers": {"X-Vault-Token": "hvs.x"}, "body_contains": ["\"common_name\": \"portal.example.com\"", "\"private_key\": \"-----BEGIN PRIVATE KEY"]}]
+      "expect": [{"request": "POST /v1/secret/data/certs/portal%20web", "headers": {"X-Vault-Token": "hvs.x", "X-Vault-Namespace": ""}, "body_contains": ["\"common_name\": \"portal.example.com\"", "\"private_key\": \"-----BEGIN PRIVATE KEY"]}]
+    },
+    {
+      "name": "write a new version with enterprise namespace header",
+      "action": "deploy",
+      "values": {"cfg": {"path": "certs/portal", "namespace": "team-a"}, "cred": {"token": "hvs.x"}},
+      "expect": [{"request": "POST /v1/secret/data/certs/portal", "headers": {"X-Vault-Token": "hvs.x", "X-Vault-Namespace": "team-a"}, "body_contains": ["\"common_name\": \"portal.example.com\""]}]
     }
   ]
 }

@@ -7,7 +7,7 @@
       "responses": [{"request": "POST /api/", "body": "<response status=\"success\"/>"}],
       "expect": [
         {"request": "POST /api/?type=import&category=certificate&format=pem&certificate-name=web_portal", "headers": {"X-PAN-KEY": "k3y"}, "body_contains": ["filename=\"cert.pem\"", "TEST-ISSUER"]},
-        {"request": "POST /api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name=web_portal", "body_contains": ["TEST-KEY"]},
+        {"request": "POST /api/?type=import&category=private-key&format=pem&certificate-name=web_portal", "body_contains": ["TEST-KEY"]},
         {"request": "POST /api/", "body_contains": ["%3Cmember%3Eautocert%3C%2Fmember%3E"]}
       ]
     },
@@ -21,7 +21,7 @@
       ],
       "expect": [
         {"request": "POST /api/?type=import&category=certificate&format=pem&certificate-name=portal"},
-        {"request": "POST /api/?type=import&category=private-key&format=pem&passphrase=autocert&certificate-name=portal"},
+        {"request": "POST /api/?type=import&category=private-key&format=pem&certificate-name=portal"},
         {"request": "POST /api/", "body": "type=commit&cmd=%3Ccommit%3E%3C%2Fcommit%3E"}
       ],
       "expect_error": true

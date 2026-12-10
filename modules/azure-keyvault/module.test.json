@@ -9,6 +9,16 @@
         {"request": "POST /t-1/oauth2/v2.0/token", "host": "login.microsoftonline.com", "body_contains": ["grant_type=client_credentials", "scope=https%3A%2F%2Fvault.azure.net%2F.default"]},
         {"request": "POST /certificates/portal/import?api-version=7.4", "host": "myvault.vault.azure.net", "headers": {"Authorization": "Bearer AT"}, "body_contains": ["\"value\": \"LS0tLS1CRUdJTi", "application/x-pem-file"]}
       ]
+    },
+    {
+      "name": "token rejection aborts import",
+      "action": "deploy",
+      "values": {"cfg": {"base_url": "https://myvault.vault.azure.net", "cert_name": "portal"}, "cred": {"tenant_id": "t-1", "client_id": "c-1", "client_secret": "bad"}},
+      "responses": [{"request": "POST /t-1/oauth2/v2.0/token", "status": 401, "body": "{\"error\":\"invalid_client\"}"}],
+      "expect": [
+        {"request": "POST /t-1/oauth2/v2.0/token", "host": "login.microsoftonline.com"}
+      ],
+      "expect_error": true
     }
   ]
 }

@@ -11,7 +11,23 @@
       "expect": [
         {"request": "POST /api/fmc_platform/v1/auth/generatetoken", "headers": {"Authorization": "Basic YXBpOnB3"}},
         {"request": "GET /api/fmc_config/v1/domain/d-1/object/internalcerts?limit=1000", "headers": {"X-auth-access-token": "tok"}},
-        {"request": "PUT /api/fmc_config/v1/domain/d-1/object/internalcerts/005056", "body_contains": ["\"id\": \"005056\"", "\"type\": \"InternalCertificate\""]}
+        {"request": "PUT /api/fmc_config/v1/domain/d-1/object/internalcerts/005056", "body_contains": ["\"id\": \"005056\"", "\"type\": \"InternalCertificate\""]},
+        {"request": "POST /api/fmc_platform/v1/auth/revokeaccess", "headers": {"X-auth-access-token": "tok"}}
+      ]
+    },
+    {
+      "name": "missing object is created and token revoked",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "autocert-vpn"}, "cred": {"username": "api", "password": "pw"}},
+      "responses": [
+        {"request": "POST /api/fmc_platform/v1/auth/generatetoken", "status": 204, "headers": {"X-auth-access-token": "tok2", "DOMAIN_UUID": "d-1"}},
+        {"request": "GET /api/fmc_config/v1/domain/d-1/object/internalcerts", "body": "{\"items\":[]}"}
+      ],
+      "expect": [
+        {"request": "POST /api/fmc_platform/v1/auth/generatetoken"},
+        {"request": "GET /api/fmc_config/v1/domain/d-1/object/internalcerts?limit=1000"},
+        {"request": "POST /api/fmc_config/v1/domain/d-1/object/internalcerts", "headers": {"X-auth-access-token": "tok2"}, "body_contains": ["\"name\": \"autocert-vpn\"", "\"type\": \"InternalCertificate\""]},
+        {"request": "POST /api/fmc_platform/v1/auth/revokeaccess", "headers": {"X-auth-access-token": "tok2"}}
       ]
     }
   ]

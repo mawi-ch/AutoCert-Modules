@@ -15,7 +15,7 @@
       "action": "deploy",
       "values": {"cfg": {"cert_name": "portal"}, "cred": {"api_key": "k"}},
       "responses": [{"request": "GET /api/v2/system/certificates", "body": "{\"code\":200,\"data\":[]}"}],
-      "expect": [{"request": "GET /api/v2/system/certificates?descr=portal"}, {"request": "POST /api/v2/system/certificate", "body_contains": ["\"type\": \"server\""]}]
+      "expect": [{"request": "GET /api/v2/system/certificates?descr=portal"}, {"request": "POST /api/v2/system/certificate", "body_contains": ["\"descr\": \"portal\"", "\"crt\": \"-----BEGIN CERTIFICATE"]}]
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.hashicorp-vault",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "HashiCorp Vault (KV v2)",
   "publisher": "AutoCert",
   "vendor": "HashiCorp",
@@ -26,10 +26,19 @@
   "actions": {
     "deploy": [
       {
-        "name": "write",
+        "name": "write-ns",
+        "when": "cfg.namespace",
         "method": "POST",
         "path": "/v1/{{cfg.mount|urlpath}}/data/{{cfg.path|urlpath}}",
         "headers": {"X-Vault-Token": "{{cred.token|raw}}", "X-Vault-Namespace": "{{cfg.namespace|raw}}"},
+        "body": "{\"data\": {\"certificate\": {{cert.pem|json}}, \"chain\": {{cert.chain|json}}, \"fullchain\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}, \"common_name\": {{cert.cn|json}}, \"serial\": {{cert.serial|json}}, \"sha256\": {{cert.sha256|json}}} }"
+      },
+      {
+        "name": "write",
+        "when": "!cfg.namespace",
+        "method": "POST",
+        "path": "/v1/{{cfg.mount|urlpath}}/data/{{cfg.path|urlpath}}",
+        "headers": {"X-Vault-Token": "{{cred.token|raw}}"},
         "body": "{\"data\": {\"certificate\": {{cert.pem|json}}, \"chain\": {{cert.chain|json}}, \"fullchain\": {{cert.fullchain|json}}, \"private_key\": {{cert.key|json}}, \"common_name\": {{cert.cn|json}}, \"serial\": {{cert.serial|json}}, \"sha256\": {{cert.sha256|json}}} }"
       }
     ]

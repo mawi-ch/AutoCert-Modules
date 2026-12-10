@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.truenas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "TrueNAS",
   "publisher": "AutoCert",
   "vendor": "iXsystems",
@@ -18,9 +18,9 @@
     {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "secret": true, "required": true}
+    {"key": "api_key", "label": {"de": "API-Key", "en": "API key"}, "secret": true, "required": true,
+     "hint": {"de": "API-Key mit Berechtigung für Zertifikate und Systemkonfiguration.", "en": "API key with permission to manage certificates and system configuration."}}
   ],
-  "auth": {"type": "none"},
   "actions": {
     "deploy": [
       {

@@ -50,10 +50,12 @@ jobs:
         run: |
           set -e
           test -n "$MODULE_SIGNING_KEY" || { echo "secret MODULE_SIGNING_KEY missing"; exit 1; }
+          trap 'rm -f "$RUNNER_TEMP/module.key"' EXIT
           umask 077
           printf '%s\n' "$MODULE_SIGNING_KEY" > "$RUNNER_TEMP/module.key"
           mkdir -p dist
           for d in modules/*/; do
+            ./autocert-cli module-check "$d/module.json"
             ./autocert-cli module-test "$d"
             ./autocert-cli module-sign "$RUNNER_TEMP/module.key" "$d/module.json"
             ./autocert-cli module-pack "$d" dist

@@ -1,6 +1,6 @@
 # GoDaddy DNS
 
-`autocert.godaddy` · version 0.1.0 · DNS-01 provider · category `global` · vendor GoDaddy
+`autocert.godaddy` · version 0.2.0 · DNS-01 provider · category `global` · vendor GoDaddy
 
 Adds the _acme-challenge TXT through the GoDaddy Domains API and removes it afterwards. GoDaddy only enables the API for accounts with many domains.
 
@@ -14,7 +14,7 @@ Calls go to `https://api.godaddy.com`.
 | :--- | :--- | :--- |
 | `zone` | Domain | required |
 | `api_key` | API key | required |
-| `api_secret` | API secret | required, secret |
+| `api_secret` | API secret – Production key/secret from developer.godaddy.com (account usually requires >=10 domains). | required, secret |
 
 ## Calls
 

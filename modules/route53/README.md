@@ -1,6 +1,6 @@
 # Amazon Route 53
 
-`autocert.route53` · version 0.1.0 · DNS-01 provider · category `global` · vendor Amazon Web Services
+`autocert.route53` · version 0.2.0 · DNS-01 provider · category `global` · vendor Amazon Web Services
 
 Sets the _acme-challenge TXT by UPSERT in a Route 53 hosted zone (several values together) and removes it afterwards. Signed with AWS Signature V4.
 
@@ -12,9 +12,10 @@ Calls go to `https://route53.amazonaws.com`.
 
 | Field | Description | Notes |
 | :--- | :--- | :--- |
-| `zone_id` | Hosted zone ID | required |
+| `zone_id` | Hosted zone ID – Only the ID without the /hostedzone/ prefix. | required |
 | `access_key_id` | Access key ID | required |
 | `secret_access_key` | Secret access key – IAM user with route53:ChangeResourceRecordSets on this hosted zone. | required, secret |
+| `session_token` | Session token (optional, STS) – Only required for temporary AWS STS credentials. | secret |
 
 ## Calls
 

@@ -1,6 +1,6 @@
 # pfSense (REST API package)
 
-`autocert.pfsense` · version 0.1.0 · target system · category `firewall` · vendor Netgate
+`autocert.pfsense` · version 0.2.0 · target system · category `firewall` · vendor Netgate
 
 Updates a certificate through the REST API v2 of the pfSense-pkg-RESTAPI package: if the description exists it is overwritten (bindings stay), otherwise it is created.
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.opnsense",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "OPNsense",
   "publisher": "AutoCert",
   "vendor": "Deciso",
@@ -15,6 +15,7 @@
   "config_fields": [
     {"key": "base_url", "label": {"de": "Adresse der OPNsense", "en": "OPNsense address"}, "placeholder": "https://opnsense.example.com", "required": true},
     {"key": "cert_name", "label": {"de": "Beschreibung des Zertifikats", "en": "Certificate description"}, "placeholder": "AutoCert portal", "required": true},
+    {"key": "reconfigure", "label": {"de": "Trust-Einstellungen anwenden (reconfigure)", "en": "Apply trust settings (reconfigure)"}, "type": "checkbox", "default": true},
     {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
@@ -47,6 +48,13 @@
         "path": "/api/trust/cert/add",
         "body": "{\"cert\": {\"action\": \"import\", \"descr\": {{cfg.cert_name|json}}, \"crt_payload\": {{cert.fullchain|json}}, \"prv_payload\": {{cert.key|json}} } }",
         "expect_text": "\"saved\""
+      },
+      {
+        "name": "reconfigure",
+        "when": "cfg.reconfigure",
+        "method": "POST",
+        "path": "/api/trust/settings/reconfigure",
+        "body": "{}"
       }
     ]
   }

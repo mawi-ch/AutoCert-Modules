@@ -1,6 +1,6 @@
 # Fortinet FortiPAM
 
-`autocert.fortipam` · version 0.1.0 · target system · category `firewall` · vendor Fortinet
+`autocert.fortipam` · version 0.2.0 · target system · category `firewall` · vendor Fortinet
 
 Imports certificate and key through the FortiPAM REST API and optionally binds it to the admin GUI and the PAM gateway.
 
@@ -15,13 +15,13 @@ Calls go to the address entered in the field `base_url`. The module receives the
 | `base_url` | FortiPAM address | required |
 | `bind_admin_gui` | Bind to the admin GUI | checkbox, default `false` |
 | `bind_pam_gateway` | Bind to the PAM gateway | checkbox, default `false` |
-| `insecure_skip_tls` | Do not verify the TLS certificate | checkbox, default `false` |
+| `insecure_skip_tls` | Do not verify the TLS certificate – Only while the device has a self-signed certificate. | checkbox, default `false` |
 
 ## Credentials (stored encrypted)
 
 | Field | Description | Notes |
 | :--- | :--- | :--- |
-| `api_token` | API token | required, secret |
+| `api_token` | API token – REST API administrator with write access to VPN certificates, system global, and ZTNA portal. | required, secret |
 
 ## Calls
 

@@ -1,6 +1,6 @@
 # AWS Certificate Manager (ACM)
 
-`autocert.aws-acm` · version 0.1.0 · target system · category `cloud` · vendor Amazon Web Services
+`autocert.aws-acm` · version 0.2.0 · target system · category `cloud` · vendor Amazon Web Services
 
 Imports the certificate into ACM (e.g. for load balancers and CloudFront). With an ARN the existing certificate is reimported so all its uses keep it.
 
@@ -22,6 +22,7 @@ Calls go to the address entered in the field `base_url`. The module receives the
 | :--- | :--- | :--- |
 | `access_key_id` | Access key ID | required |
 | `secret_access_key` | Secret access key – IAM user with acm:ImportCertificate. | required, secret |
+| `session_token` | Session token (optional, STS) – Only required for temporary AWS STS credentials. | secret |
 
 ## Calls
 

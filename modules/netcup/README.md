@@ -1,6 +1,6 @@
 # netcup DNS (CCP API)
 
-`autocert.netcup` · version 0.1.0 · DNS-01 provider · category `ch_dach` · vendor netcup
+`autocert.netcup` · version 0.2.0 · DNS-01 provider · category `ch_dach` · vendor netcup
 
 Sets the _acme-challenge TXT through the netcup CCP DNS API and deletes it afterwards by record ID. Note: netcup sometimes takes several minutes to publish changes.
 
@@ -23,10 +23,12 @@ Calls go to `https://ccp.netcup.net`.
 
 1. `login` – `POST /run/webservice/servers/endpoint.php?JSON`
 2. `add-txt` – `POST /run/webservice/servers/endpoint.php?JSON`
+3. `logout` – `POST /run/webservice/servers/endpoint.php?JSON` (may fail)
 
 **cleanup**
 
 1. `login` – `POST /run/webservice/servers/endpoint.php?JSON`
 2. `find-txt` – `POST /run/webservice/servers/endpoint.php?JSON`
 3. `delete-txt` – `POST /run/webservice/servers/endpoint.php?JSON`
+4. `logout` – `POST /run/webservice/servers/endpoint.php?JSON` (may fail)
 

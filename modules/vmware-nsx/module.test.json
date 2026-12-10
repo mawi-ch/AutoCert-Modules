@@ -10,6 +10,16 @@
         {"request": "POST /api/v1/trust-management/certificates/c-42?action=apply_certificate&service_type=MGMT_CLUSTER"},
         {"request": "POST /api/v1/trust-management/certificates/c-42?action=apply_certificate&service_type=API&node_id=n-1"}
       ]
+    },
+    {
+      "name": "import and apply to node only",
+      "action": "deploy",
+      "values": {"cfg": {"apply_cluster": "false", "node_id": "n-2"}, "cred": {"username": "admin", "password": "pw"}},
+      "responses": [{"request": "POST /api/v1/trust-management/certificates?action=import", "status": 201, "body": "{\"results\":[{\"id\":\"c-99\"}]}"}],
+      "expect": [
+        {"request": "POST /api/v1/trust-management/certificates?action=import", "headers": {"Authorization": "Basic YWRtaW46cHc="}},
+        {"request": "POST /api/v1/trust-management/certificates/c-99?action=apply_certificate&service_type=API&node_id=n-2"}
+      ]
     }
   ]
 }

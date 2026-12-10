@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.route53",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Amazon Route 53",
   "publisher": "AutoCert",
   "vendor": "Amazon Web Services",
@@ -13,12 +13,15 @@
   },
   "base_url": "https://route53.amazonaws.com",
   "fields": [
-    {"key": "zone_id", "label": {"de": "Hosted-Zone-ID", "en": "Hosted zone ID"}, "placeholder": "Z0123456789ABCDEFGHIJ", "required": true},
+    {"key": "zone_id", "label": {"de": "Hosted-Zone-ID", "en": "Hosted zone ID"}, "placeholder": "Z0123456789ABCDEFGHIJ", "required": true,
+     "hint": {"de": "Nur die ID ohne das Präfix /hostedzone/.", "en": "Only the ID without the /hostedzone/ prefix."}},
     {"key": "access_key_id", "label": {"de": "Access Key ID", "en": "Access key ID"}, "required": true},
     {"key": "secret_access_key", "label": {"de": "Secret Access Key", "en": "Secret access key"}, "secret": true, "required": true,
-     "hint": {"de": "IAM-Benutzer mit route53:ChangeResourceRecordSets auf dieser Hosted Zone.", "en": "IAM user with route53:ChangeResourceRecordSets on this hosted zone."}}
+     "hint": {"de": "IAM-Benutzer mit route53:ChangeResourceRecordSets auf dieser Hosted Zone.", "en": "IAM user with route53:ChangeResourceRecordSets on this hosted zone."}},
+    {"key": "session_token", "label": {"de": "Session-Token (optional, STS)", "en": "Session token (optional, STS)"}, "secret": true,
+     "hint": {"de": "Nur für temporäre AWS-STS-Zugangsdaten erforderlich.", "en": "Only required for temporary AWS STS credentials."}}
   ],
-  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "region": "us-east-1", "service": "route53"},
+  "auth": {"type": "aws_sigv4", "access_key": "{{cred.access_key_id|raw}}", "secret_key": "{{cred.secret_access_key|raw}}", "session_token": "{{cred.session_token|raw}}", "region": "us-east-1", "service": "route53"},
   "actions": {
     "present": [
       {

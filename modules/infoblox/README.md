@@ -1,6 +1,6 @@
 # Infoblox NIOS (WAPI)
 
-`autocert.infoblox` · version 0.1.0 · DNS-01 provider · category `global` · vendor Infoblox
+`autocert.infoblox` · version 0.2.0 · DNS-01 provider · category `global` · vendor Infoblox
 
 Creates the _acme-challenge TXT through the Infoblox WAPI and deletes it afterwards by object reference.
 
@@ -15,9 +15,9 @@ Calls go to the address entered in the field `base_url`.
 | `base_url` | Grid Master address | required |
 | `wapi_version` | WAPI version | default `v2.12` |
 | `view` | DNS view | default `default` |
-| `username` | User | required |
+| `username` | User – NIOS user with WAPI access and write permission on TXT records (record:txt). | required |
 | `password` | Password | required, secret |
-| `insecure_skip_tls` | Do not verify the TLS certificate | checkbox, default `false` |
+| `insecure_skip_tls` | Do not verify the TLS certificate – Only while the device has a self-signed certificate. | checkbox, default `false` |
 
 ## Calls
 

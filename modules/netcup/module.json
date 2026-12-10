@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.netcup",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "netcup DNS (CCP API)",
   "publisher": "AutoCert",
   "vendor": "netcup",
@@ -34,6 +34,13 @@
         "path": "/run/webservice/servers/endpoint.php?JSON",
         "body": "{\"action\": \"updateDnsRecords\", \"param\": {\"domainname\": {{cred.zone_name|json}}, \"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}}, \"dnsrecordset\": {\"dnsrecords\": [{\"hostname\": {{rec.name|json}}, \"type\": \"TXT\", \"destination\": {{rec.value|json}}, \"deleterecord\": false}]} } }",
         "expect_text": "\"status\":\"success\""
+      },
+      {
+        "name": "logout",
+        "continue_on_error": true,
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"logout\", \"param\": {\"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}} } }"
       }
     ],
     "cleanup": [
@@ -59,6 +66,13 @@
         "path": "/run/webservice/servers/endpoint.php?JSON",
         "body": "{\"action\": \"updateDnsRecords\", \"param\": {\"domainname\": {{cred.zone_name|json}}, \"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}}, \"dnsrecordset\": {\"dnsrecords\": [{\"id\": {{var.record_id|json}}, \"hostname\": {{rec.name|json}}, \"type\": \"TXT\", \"destination\": {{rec.value|json}}, \"deleterecord\": true}]} } }",
         "expect_text": "\"status\":\"success\""
+      },
+      {
+        "name": "logout",
+        "continue_on_error": true,
+        "method": "POST",
+        "path": "/run/webservice/servers/endpoint.php?JSON",
+        "body": "{\"action\": \"logout\", \"param\": {\"customernumber\": {{cred.customer_number|json}}, \"apikey\": {{cred.api_key|json}}, \"apisessionid\": {{var.session|json}} } }"
       }
     ]
   }

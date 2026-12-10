@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.cisco-fmc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Cisco Secure Firewall Management Center (FMC)",
   "publisher": "AutoCert",
   "vendor": "Cisco",
@@ -18,7 +18,8 @@
     {"key": "insecure_skip_tls", "label": {"de": "TLS-Zertifikat nicht prüfen", "en": "Do not verify the TLS certificate"}, "type": "checkbox", "default": false, "hint": {"de": "Nur solange das Gerät ein selbstsigniertes Zertifikat hat.", "en": "Only while the device has a self-signed certificate."}}
   ],
   "fields": [
-    {"key": "username", "label": {"de": "API-Benutzer", "en": "API user"}, "required": true},
+    {"key": "username", "label": {"de": "API-Benutzer", "en": "API user"}, "required": true,
+     "hint": {"de": "Eigener REST-API-Benutzer mit Rechten zum Lesen und Verwalten von Zertifikatsobjekten.", "en": "Dedicated REST API user allowed to read and manage certificate objects."}},
     {"key": "password", "label": {"de": "Passwort", "en": "Password"}, "secret": true, "required": true}
   ],
   "actions": {
@@ -54,6 +55,14 @@
         "path": "/api/fmc_config/v1/domain/{{var.domain|url}}/object/internalcerts",
         "headers": {"X-auth-access-token": "{{var.token|raw}}"},
         "body": "{\"name\": {{cfg.cert_name|json}}, \"type\": \"InternalCertificate\", \"certData\": {{cert.pem|json}}, \"privateKey\": {{cert.key|json}}}"
+      },
+      {
+        "name": "revoke-token",
+        "continue_on_error": true,
+        "method": "POST",
+        "path": "/api/fmc_platform/v1/auth/revokeaccess",
+        "headers": {"X-auth-access-token": "{{var.token|raw}}"},
+        "expect_status": [200, 204]
       }
     ]
   }

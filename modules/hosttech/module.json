@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "dns",
   "id": "autocert.hosttech",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "hosttech DNS",
   "publisher": "AutoCert",
   "vendor": "hosttech",
@@ -13,7 +13,8 @@
   },
   "base_url": "https://api.ns1.hosttech.eu",
   "fields": [
-    {"key": "zone", "label": {"de": "Zone (Domain oder ID)", "en": "Zone (domain or ID)"}, "placeholder": "example.ch", "required": true},
+    {"key": "zone", "label": {"de": "Zone (Domain)", "en": "Zone (domain)"}, "placeholder": "example.ch", "required": true,
+     "hint": {"de": "Domainnamen (keine numerische Zonen-ID) angeben, damit relative TXT-Namen korrekt berechnet werden.", "en": "Enter the domain name (not a numeric zone ID) so relative TXT names are calculated accurately."}},
     {"key": "token", "label": {"de": "API-Token", "en": "API token"}, "secret": true, "required": true,
      "hint": {"de": "Im hosttech-Kundencenter unter DNS-Editor → API erzeugen.", "en": "Create it in the hosttech customer center under DNS editor → API."}}
   ],
@@ -34,7 +35,7 @@
         "method": "DELETE",
         "path": "/api/user/v1/zones/{{cred.zone|url}}/records/{{var.id|url}}",
         "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
-        "expect_status": [204, 404]
+        "expect_status": [200, 204, 404]
       }
     ]
   }

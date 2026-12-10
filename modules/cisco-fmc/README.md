@@ -1,6 +1,6 @@
 # Cisco Secure Firewall Management Center (FMC)
 
-`autocert.cisco-fmc` · version 0.1.0 · target system · category `firewall` · vendor Cisco
+`autocert.cisco-fmc` · version 0.2.0 · target system · category `firewall` · vendor Cisco
 
 Creates or updates an internal certificate object (InternalCertificate) in FMC, e.g. for remote access VPN or SSL decryption on FTD. Deploy the change in FMC afterwards.
 
@@ -20,7 +20,7 @@ Calls go to the address entered in the field `base_url`. The module receives the
 
 | Field | Description | Notes |
 | :--- | :--- | :--- |
-| `username` | API user | required |
+| `username` | API user – Dedicated REST API user allowed to read and manage certificate objects. | required |
 | `password` | Password | required, secret |
 
 ## Calls
@@ -31,4 +31,5 @@ Calls go to the address entered in the field `base_url`. The module receives the
 2. `find` – `GET /api/fmc_config/v1/domain/{{var.domain|url}}/object/internalcerts?limit=1000` (may fail)
 3. `update` – `PUT /api/fmc_config/v1/domain/{{var.domain|url}}/object/internalcerts/{{var.id|url}}` (only if `ok:find`)
 4. `create` – `POST /api/fmc_config/v1/domain/{{var.domain|url}}/object/internalcerts` (only if `failed:find`)
+5. `revoke-token` – `POST /api/fmc_platform/v1/auth/revokeaccess` (may fail)
 

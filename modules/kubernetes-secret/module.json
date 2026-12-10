@@ -2,14 +2,14 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.kubernetes-secret",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Kubernetes TLS secret",
   "publisher": "AutoCert",
   "vendor": "Kubernetes",
   "category": "devops",
   "description": {
-    "de": "Schreibt Zertifikat und Schlüssel als Secret vom Typ kubernetes.io/tls über die Kubernetes-API (ersetzen, sonst anlegen). Ingress-Controller übernehmen es ohne Neustart.",
-    "en": "Writes certificate and key as a secret of type kubernetes.io/tls through the Kubernetes API (replace, otherwise create). Ingress controllers pick it up without a restart."
+    "de": "Schreibt Zertifikat und Schlüssel als Secret vom Typ kubernetes.io/tls über die Kubernetes-API (Strategic Merge Patch, sonst anlegen). Ingress-Controller übernehmen es ohne Neustart.",
+    "en": "Writes certificate and key as a secret of type kubernetes.io/tls through the Kubernetes API (strategic merge patch, otherwise create). Ingress controllers pick it up without a restart."
   },
   "needs_private_key": true,
   "config_fields": [
@@ -20,16 +20,16 @@
   ],
   "fields": [
     {"key": "token", "label": {"de": "Service-Account-Token", "en": "Service account token"}, "secret": true, "required": true,
-     "hint": {"de": "Token eines Service Accounts mit get/create/update auf secrets im Namespace.", "en": "Token of a service account with get/create/update on secrets in the namespace."}}
+     "hint": {"de": "Token eines Service Accounts mit get/create/patch auf secrets im Namespace.", "en": "Token of a service account with get/create/patch on secrets in the namespace."}}
   ],
   "actions": {
     "deploy": [
       {
         "name": "replace",
         "continue_on_error": true,
-        "method": "PUT",
+        "method": "PATCH",
         "path": "/api/v1/namespaces/{{cfg.namespace|url}}/secrets/{{cfg.secret_name|url}}",
-        "headers": {"Authorization": "Bearer {{cred.token|raw}}"},
+        "headers": {"Authorization": "Bearer {{cred.token|raw}}", "Content-Type": "application/strategic-merge-patch+json"},
         "body": "{\"apiVersion\": \"v1\", \"kind\": \"Secret\", \"metadata\": {\"name\": {{cfg.secret_name|json}}, \"namespace\": {{cfg.namespace|json}}, \"labels\": {\"app.kubernetes.io/managed-by\": \"autocert\"} }, \"type\": \"kubernetes.io/tls\", \"data\": {\"tls.crt\": \"{{cert.fullchain|b64}}\", \"tls.key\": \"{{cert.key|b64}}\"} }"
       },
       {

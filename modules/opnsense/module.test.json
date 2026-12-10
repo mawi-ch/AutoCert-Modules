@@ -10,7 +10,8 @@
       ],
       "expect": [
         {"request": "GET /api/trust/cert/search?searchPhrase=AutoCert+portal", "headers": {"Authorization": "Basic azpz"}},
-        {"request": "POST /api/trust/cert/set/u-2", "body_contains": ["\"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nTEST-LEAF", "\"prv_payload\""]}
+        {"request": "POST /api/trust/cert/set/u-2", "body_contains": ["\"crt_payload\": \"-----BEGIN CERTIFICATE-----\\nTEST-LEAF", "\"prv_payload\""]},
+        {"request": "POST /api/trust/settings/reconfigure", "body": "{}"}
       ]
     },
     {
@@ -21,7 +22,24 @@
         {"request": "GET /api/trust/cert/search", "body": "{\"rows\":[]}"},
         {"request": "POST /api/trust/cert/add", "body": "{\"result\":\"saved\",\"uuid\":\"u-9\"}"}
       ],
-      "expect": [{"request": "GET /api/trust/cert/search?searchPhrase=new"}, {"request": "POST /api/trust/cert/add"}]
+      "expect": [
+        {"request": "GET /api/trust/cert/search?searchPhrase=new"},
+        {"request": "POST /api/trust/cert/add"},
+        {"request": "POST /api/trust/settings/reconfigure", "body": "{}"}
+      ]
+    },
+    {
+      "name": "new certificate without reconfigure",
+      "action": "deploy",
+      "values": {"cfg": {"cert_name": "new2", "reconfigure": "false"}, "cred": {"api_key": "k", "api_secret": "s"}},
+      "responses": [
+        {"request": "GET /api/trust/cert/search", "body": "{\"rows\":[]}"},
+        {"request": "POST /api/trust/cert/add", "body": "{\"result\":\"saved\",\"uuid\":\"u-10\"}"}
+      ],
+      "expect": [
+        {"request": "GET /api/trust/cert/search?searchPhrase=new2"},
+        {"request": "POST /api/trust/cert/add"}
+      ]
     }
   ]
 }

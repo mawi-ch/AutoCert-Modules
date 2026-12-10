@@ -1,6 +1,6 @@
 # Fortinet FortiGate
 
-`autocert.fortigate` · version 0.1.0 · target system · category `firewall` · vendor Fortinet
+`autocert.fortigate` · version 0.2.0 · target system · category `firewall` · vendor Fortinet
 
 Imports certificate and key through the FortiOS REST API (v2) as a new local certificate and optionally binds it to SSL VPN, the admin GUI and VIPs.
 
@@ -15,7 +15,7 @@ Calls go to the address entered in the field `base_url`. The module receives the
 | `base_url` | FortiGate address | required |
 | `vdom` | VDOM | default `root` |
 | `bind_sslvpn` | Bind to SSL VPN | checkbox, default `false` |
-| `bind_admin_gui` | Bind to the admin GUI | checkbox, default `false` |
+| `bind_admin_gui` | Bind to the admin GUI – May require global scope on multi-VDOM setups; usually works in root on single-VDOM firewalls. | checkbox, default `false` |
 | `bind_vip_names` | VIPs (one per line) – Server load balancing VIPs whose ssl-certificate should point to the new certificate. | textarea |
 | `insecure_skip_tls` | Do not verify the TLS certificate – Only while the FortiGate has a self-signed certificate. | checkbox, default `false` |
 

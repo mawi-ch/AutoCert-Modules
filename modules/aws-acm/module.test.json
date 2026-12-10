@@ -14,6 +14,12 @@
       "action": "deploy",
       "values": {"cfg": {"base_url": "https://acm.eu-central-1.amazonaws.com", "region": "eu-central-1", "certificate_arn": "arn:aws:acm:eu-central-1:1:certificate/x"}, "cred": {"access_key_id": "AKID", "secret_access_key": "s"}},
       "expect": [{"request": "POST /", "body_contains": ["\"CertificateArn\": \"arn:aws:acm:eu-central-1:1:certificate/x\""]}]
+    },
+    {
+      "name": "reimport with STS session token",
+      "action": "deploy",
+      "values": {"cfg": {"base_url": "https://acm.eu-central-1.amazonaws.com", "region": "eu-central-1", "certificate_arn": "arn:aws:acm:eu-central-1:1:certificate/x"}, "cred": {"access_key_id": "AKID", "secret_access_key": "s", "session_token": "sts-123"}},
+      "expect": [{"request": "POST /", "headers": {"X-Amz-Security-Token": "sts-123", "X-Amz-Target": "CertificateManager.ImportCertificate"}, "body_contains": ["\"CertificateArn\": \"arn:aws:acm:eu-central-1:1:certificate/x\""]}]
     }
   ]
 }

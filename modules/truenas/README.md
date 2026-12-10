@@ -1,12 +1,12 @@
 # TrueNAS
 
-`autocert.truenas` · version 0.1.0 · target system · category `storage` · vendor iXsystems
+`autocert.truenas` · version 0.2.0 · target system · category `storage` · vendor iXsystems
 
 Imports certificate and key through the TrueNAS REST API (v2.0) and optionally sets it as the web interface certificate.
 
 > **Status: not tested against a real system.** Written from the vendor's API documentation; the requests are covered by mock tests (`module.test.json`) only. Please report what works and what does not.
 
-Calls go to the address entered in the field `base_url`. The module receives the private key.
+Calls go to the address entered in the field `base_url`. The module receives the private key. Note: TrueNAS SCALE 25.04+ deprecates parts of the REST v2.0 API in favor of the WebSocket JSON-RPC API; keep TrueNAS CORE or a REST v2.0-compatible SCALE version in mind.
 
 ## Configuration
 
@@ -20,7 +20,7 @@ Calls go to the address entered in the field `base_url`. The module receives the
 
 | Field | Description | Notes |
 | :--- | :--- | :--- |
-| `api_key` | API key | required, secret |
+| `api_key` | API key – API key with permission to manage certificates and system configuration. | required, secret |
 
 ## Calls
 

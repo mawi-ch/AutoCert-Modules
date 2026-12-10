@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "target",
   "id": "autocert.pfsense",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "pfSense (REST API package)",
   "publisher": "AutoCert",
   "vendor": "Netgate",
@@ -45,7 +45,7 @@
         "method": "POST",
         "path": "/api/v2/system/certificate",
         "headers": {"X-API-Key": "{{cred.api_key|raw}}"},
-        "body": "{\"descr\": {{cfg.cert_name|json}}, \"type\": \"server\", \"crt\": {{cert.fullchain|json}}, \"prv\": {{cert.key|json}}}"
+        "body": "{\"descr\": {{cfg.cert_name|json}}, \"crt\": {{cert.fullchain|json}}, \"prv\": {{cert.key|json}}}"
       }
     ]
   }

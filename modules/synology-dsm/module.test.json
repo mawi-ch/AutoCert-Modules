@@ -5,17 +5,33 @@
       "action": "deploy",
       "values": {"cfg": {"set_as_default": "true"}, "cred": {"username": "admin", "password": "p&w"}},
       "responses": [
-        {"request": "POST /webapi/auth.cgi", "body": "{\"data\":{\"sid\":\"S1D\"},\"success\":true}"},
+        {"request": "POST /webapi/auth.cgi", "body": "{\"data\":{\"sid\":\"S1D\",\"synotoken\":\"STOK\"},\"success\":true}"},
         {"request": "GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT", "body": "{\"data\":{\"certificates\":[{\"desc\":\"other\",\"id\":\"a1\"},{\"desc\":\"AutoCert\",\"id\":\"b2\"}]},\"success\":true}"},
         {"request": "POST /webapi/entry.cgi", "body": "{\"success\":true}"}
       ],
       "expect": [
-        {"request": "POST /webapi/auth.cgi", "body_contains": ["account=admin&passwd=p%26w"]},
-        {"request": "GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid=S1D"},
-        {"request": "POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid=S1D&id=b2&desc=AutoCert&as_default=true", "body_contains": ["name=\"inter_cert\"", "TEST-ISSUER", "TEST-KEY"]},
-        {"request": "GET /webapi/auth.cgi?api=SYNO.API.Auth&version=3&method=logout&session=Core&_sid=S1D"}
+        {"request": "POST /webapi/auth.cgi", "body_contains": ["version=7", "enable_syno_token=yes", "account=admin&passwd=p%26w"]},
+        {"request": "GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid=S1D", "headers": {"X-SYNO-TOKEN": "STOK"}},
+        {"request": "POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid=S1D&id=b2&desc=AutoCert&as_default=true", "headers": {"X-SYNO-TOKEN": "STOK"}, "body_contains": ["name=\"inter_cert\"", "TEST-ISSUER", "TEST-KEY"]},
+        {"request": "GET /webapi/auth.cgi?api=SYNO.API.Auth&version=7&method=logout&session=Core&_sid=S1D", "headers": {"X-SYNO-TOKEN": "STOK"}}
       ],
       "expect_vars": {"cert_id": "b2"}
+    },
+    {
+      "name": "new certificate creates without id parameter",
+      "action": "deploy",
+      "values": {"cfg": {"description": "NewCert"}, "cred": {"username": "admin", "password": "pw"}},
+      "responses": [
+        {"request": "POST /webapi/auth.cgi", "body": "{\"data\":{\"sid\":\"S1D2\",\"synotoken\":\"STOK2\"},\"success\":true}"},
+        {"request": "GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT", "body": "{\"data\":{\"certificates\":[]},\"success\":true}"},
+        {"request": "POST /webapi/entry.cgi", "body": "{\"success\":true}"}
+      ],
+      "expect": [
+        {"request": "POST /webapi/auth.cgi"},
+        {"request": "GET /webapi/entry.cgi?api=SYNO.Core.Certificate.CRT&method=list&version=1&_sid=S1D2"},
+        {"request": "POST /webapi/entry.cgi?api=SYNO.Core.Certificate&method=import&version=1&_sid=S1D2&desc=NewCert&as_default=false", "headers": {"X-SYNO-TOKEN": "STOK2"}},
+        {"request": "GET /webapi/auth.cgi?api=SYNO.API.Auth&version=7&method=logout&session=Core&_sid=S1D2", "headers": {"X-SYNO-TOKEN": "STOK2"}}
+      ]
     },
     {
       "name": "login rejected",
